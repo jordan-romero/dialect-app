@@ -10,11 +10,10 @@
 // component shuffles), so the order below is the doc's order, not the display
 // order.
 //
-// THIS WILL NOT WRITE UNTIL THE AUDIO EXISTS. None of the 20 clips have been
-// recorded — see docs/audio-still-needed.md. Every option needs one, including
-// the wrong ones, read exactly as transcribed. Until then this script reports
-// what's missing and exits without touching anything. Once Scott's recordings
-// are uploaded to 16B.Audio/, running it once completes the exercise.
+// THIS WILL NOT WRITE UNTIL THE AUDIO EXISTS. Every option needs a clip,
+// including the wrong ones, read exactly as transcribed; if any of the 20 is
+// missing from 16B.Audio/ it reports which and exits without touching
+// anything. The clips were recorded and uploaded in Nov 2026.
 //
 // Idempotent. Run: node --env-file=.env scripts/add-16B-exercise.mjs [--dry-run]
 
@@ -30,7 +29,7 @@ const DRY = process.argv.includes('--dry-run')
 const QUIZ_ID = 41
 const LESSON_ID = 23
 const FIRST_QUESTION_ID = 426
-const FIRST_OPTION_ID = 1281
+const FIRST_OPTION_ID = 1456 // 1281–1455 are taken in the database
 const DIR = '16. Dialect Transcription in Action/16B.Audio'
 
 const INSTRUCTIONS =

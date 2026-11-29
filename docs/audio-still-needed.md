@@ -6,89 +6,49 @@ Everything on this page is blocking an exercise.
 > 13b→14, 13c→15, 14a→16, 14b→17, 15→18, Outro→19). Paths and filenames below
 > use the new names; S3 still holds the old folders too.
 
-**14A is live in Lesson 19 without its clips.** Each item already points at
-the file it expects, so uploading the six clips below is all that's left — they
-play as soon as they exist, no rebuild.
-
-**16B is built but not registered.** Its script verifies every clip exists on
-S3 and refuses to write until they do. Its option ids (from 1281) now overlap
-rows in the database, so they need moving before it's run:
-
-```bash
-node --env-file=.env scripts/add-16B-exercise.mjs && yarn seed
-```
+**Nov 2026 batch attached.** Scott and Krista's Nov 14–23 uploads (14A, 16B,
+8C ORANGE, 2B "Aired", the 4B.1 and 7C Flour re-records, and Krista's aɪ̆ and
+ɛɚ̆) are on S3 and wired in. 16B is now registered as quiz 41 in Lesson 23.
+What is left is below.
 
 Compiled 2026-09-06 by auditing the Drive master content and the S3 bucket
-against the course database; renamed 2026-11-07. Filenames below follow the
-conventions already in use, so once the clips exist the attachment is
-mechanical.
+against the course database; renamed 2026-11-07; updated 2026-11-29.
 
 ---
 
-## 1. Recordings that don't exist anywhere — Scott needs a mic
+## 1. Recordings that don't exist anywhere
 
-### 14A — Repeat After Me Tongue Twisters (6 clips)
+### 2B — Rhyming Words (4 words)
 
-Live in **Lesson 19** with no audio yet — the Play clip button does nothing
-until these are uploaded.
-Content is complete in the Drive doc "14A - Repeat After Me TTs"; only the
-audio is absent (neither Drive nor S3 has any 14A clips as of 2026-11-07).
+Quiz 1 options with no clip in Drive or on S3:
 
-Upload to `14. Distinct Features of the Dialect/14A.Audio/`, named to match
-the 13C set (`13C.1.mp3` … ):
+| Option id | Word    | Question                         |
+| --------- | ------- | -------------------------------- |
+| 1276      | Nuclear | Q3 word-bank decoy               |
+| 1277      | Liar    | Q3 word-bank decoy               |
+| 1278      | Drier   | Q3 word-bank decoy               |
+| 1280      | Paired  | Q4, BARED column                 |
 
-| File        | Feature            | Sentence to read                                                                                       |
-| ----------- | ------------------ | ------------------------------------------------------------------------------------------------------ |
-| `14A.1.mp3` | Linking R          | "The blurry star above appears either nearer or farther away depending on where I am."                 |
-| `14A.2.mp3` | Intrusive R        | "Krista is gaga over the drama of the conga on the dance floor."                                       |
-| `14A.3.mp3` | Liquid U           | "The only suitable meal while on duty on Tuesdays in June is a superbly chewy stew served with juice." |
-| `14A.4.mp3` | Syncope            | "The observatory's lavatory was inaccessible to the secretary in January and February."                |
-| `14A.5.mp3` | The "-ile" ending  | "The hostile juvenile was agile with his mobile phone."                                                |
-| `14A.6.mp3` | Alternate features | "It felt silly to worry about losing her way, for she had her map in her gray bag."                    |
+Upload to `2. Why the IPA?/2B - Rhyming Words/` (`Nuclear.mp3`, …), the
+folder "Aired" and "Nought" now play from.
 
-Read in **RP**, following the transcriptions in the doc.
+### Monophthongs recorded, not yet used
 
-### 16B — Choose the Right Transcription (20 clips)
+Krista's and Scott's new [a] [e] [o] [ɒ] [ɔ] are on S3 under
+`MASTER IPA SOUNDS/KRISTA/` and `MASTER IPA SOUNDS/SCOTT/`. Nothing references
+them yet: they are for the reworked 6B Vowel Quadrilateral, which still has to
+be built to match 7B.
 
-Blocks: **Lesson 23**. Same format as 14B, which is already built and can be
-copied exactly: each question plays the **correct** reading, and choosing a
-wrong answer reveals that option's own clip so the learner can hear why.
+### Replaced but kept
 
-So every option needs recording — including the wrong ones, read exactly as
-transcribed in the doc.
-
-Upload to `16. Dialect Transcription in Action/16B.Audio/`, named to match
-14B (`14B.1.a.mp3` … ):
-
-| Question | Text                                                                    | Files                 |
-| -------- | ----------------------------------------------------------------------- | --------------------- |
-| 1        | "…near the duke street tower."                                          | `16B.1.a` – `16B.1.d` |
-| 2        | "…on her first morning she felt stressed."                              | `16B.2.a` – `16B.2.d` |
-| 3        | "…and washed her face in a hurry."                                      | `16B.3.a` – `16B.3.d` |
-| 4        | "…because normally you would only expect to see it in a dog or a goat." | `16B.4.a` – `16B.4.d` |
-| 5        | "The goose's owner, Mary Harrison, kept calling, 'Comma, Comma',"       | `16B.5.a` – `16B.5.d` |
-
-`a` is the correct reading in every case. `b`, `c`, `d` are the distractor
-transcriptions from the doc, read as written.
-
-### Two single clips
-
-| Sound / word | Needed by                                                 | Suggested path                                     |
-| ------------ | --------------------------------------------------------- | -------------------------------------------------- |
-| "ORANGE"     | 8C Simple Transcription — the one word of 20 with no clip | `8. Transcription Concepts/8C.Audio/8C.orange.mp3` |
-
-`aɪ̆ə̆` is **no longer missing.** It was recorded by Krista and sat on S3 under
-`Krista Audio Files/`, a folder nothing in the course referenced — which is why
-searching the module folders never found it. It is now copied to both
-`7B.Audio/` and `Diphthongs & Triphtongs/audio/` and attached to 7C and 7B.
-Note it is in Krista's voice while the surrounding clips are Scott's; worth a
-listen to decide whether that's acceptable or wants re-recording.
+Re-records went to new keys so the old files stay for rollback:
+`4B.Audio/4B.1.v2.mp3`, `Diphthongs & Triphtongs/audio/7C.Flour.v2.mp3`,
+`7B.Audio/aɪ̆.v2.mp3`. 7B's ɛɚ̆ now plays Krista's `7B.Audio/ɛɚ̆.mp3` instead
+of Scott's `7D.Audio/ɛɚ̆.wav`.
 
 Lesson learned: before concluding a recording doesn't exist, sweep the audio
-that nothing references. 177 of the 376 audio files on S3 are unreferenced, and
-`aɪ̆ə̆` was one of them.
-
----
+nothing references, on S3 and in Drive's `0. All Audio/`. "Nought" sat on S3
+unreferenced since June.
 
 ## 2. Attached since this audit
 
