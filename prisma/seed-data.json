@@ -612,6 +612,9 @@
           "type": "quiz"
         },
         {
+          "type": "quiz"
+        },
+        {
           "type": "outro"
         }
       ],
@@ -1469,6 +1472,18 @@
       "order": 0,
       "isCompleted": false,
       "instructions": "Fully transcribe “Hamlet’s Advice” into British RP, one line at a time. Reference your GenAm transcription from Checkpoint Exercise 2, your Lexical Chart and the provided audio sample. After each line, reveal the answer key to check your work.\n\nExtra challenge: [Print out the “Transcribing Hamlet’s Advice into RP” PDF](https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A%20-%20Transcribing%20Hamlet%27s%20Advice%20into%20RP.pdf) and transcribe the speech by hand first, then come back here and check each line."
+    },
+    {
+      "id": 41,
+      "title": "Choose the Right Transcription",
+      "lessonId": 23,
+      "score": null,
+      "passScore": 70,
+      "hasBeenAttempted": false,
+      "quizType": "multipleChoice",
+      "order": 1,
+      "isCompleted": false,
+      "instructions": "Choose the transcription that best represents the presented audio clip. Once you’ve selected correctly, record your attempt at a reproduction of the presented text and listen back for accuracy."
     }
   ],
   "Question": [
@@ -1520,7 +1535,7 @@
       "questionType": "shortAnswer",
       "quizId": 2,
       "categories": [],
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/4.%20Rethinking%20Speech/4B.Audio/4B.1.mp3"
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/4.%20Rethinking%20Speech/4B.Audio/4B.1.v2.mp3"
     },
     {
       "id": 8,
@@ -2196,7 +2211,7 @@
       "questionType": "shortAnswer",
       "quizId": 25,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/8.%20Transcription%20Concepts/8C.Audio/8C.orange.mp3"
     },
     {
       "id": 166,
@@ -3926,7 +3941,7 @@
       "categories": [
         "Last Three"
       ],
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/Diphthongs%20%26%20Triphtongs/audio/7C.Flour.mp3"
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/Diphthongs%20%26%20Triphtongs/audio/7C.Flour.v2.mp3"
     },
     {
       "id": 405,
@@ -4496,6 +4511,46 @@
       "quizId": 11,
       "categories": [],
       "audioUrl": null
+    },
+    {
+      "id": 426,
+      "text": "“…near the duke street tower.”",
+      "questionType": "multipleChoice",
+      "quizId": 41,
+      "categories": [],
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.1.a.mp3"
+    },
+    {
+      "id": 427,
+      "text": "“…on her first morning she felt stressed.”",
+      "questionType": "multipleChoice",
+      "quizId": 41,
+      "categories": [],
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.2.a.mp3"
+    },
+    {
+      "id": 428,
+      "text": "“…and washed her face in a hurry.”",
+      "questionType": "multipleChoice",
+      "quizId": 41,
+      "categories": [],
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.3.a.mp3"
+    },
+    {
+      "id": 429,
+      "text": "“…because normally you would only expect to see it in a dog or a goat.”",
+      "questionType": "multipleChoice",
+      "quizId": 41,
+      "categories": [],
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.4.a.mp3"
+    },
+    {
+      "id": 430,
+      "text": "“The goose’s owner, Mary Harrison, kept calling, ‘Comma, Comma’,”",
+      "questionType": "multipleChoice",
+      "quizId": 41,
+      "categories": [],
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.5.a.mp3"
     }
   ],
   "AnswerOption": [
@@ -14697,7 +14752,7 @@
       "feedback": null,
       "rhymeCategory": "thought",
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Nought.mp3"
     },
     {
       "id": 1276,
@@ -14737,7 +14792,7 @@
       "feedback": null,
       "rhymeCategory": "Bared",
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Aired.mp3"
     },
     {
       "id": 1280,
@@ -15748,6 +15803,206 @@
       "audioUrl": null,
       "feedback": null,
       "questionId": 484
+    },
+    {
+      "id": 1456,
+      "optionText": "nɪə̆ ðə dɪ̆uk stɹit̚ taʊ̆ə̆",
+      "isCorrect": true,
+      "questionId": 426,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.1.a.mp3"
+    },
+    {
+      "id": 1457,
+      "optionText": "nɪɚ̆ ðə dɪ̆uk stɹit̚ taʊ̆ɚ̆",
+      "isCorrect": false,
+      "questionId": 426,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.1.b.mp3"
+    },
+    {
+      "id": 1458,
+      "optionText": "nɪə̆ɹ ðə dɪ̆uk stɹit̚ taʊ̆ə̆ɹ",
+      "isCorrect": false,
+      "questionId": 426,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.1.c.mp3"
+    },
+    {
+      "id": 1459,
+      "optionText": "nɪə̆ ðə dyuk stɹit taʊ̆ə̆",
+      "isCorrect": false,
+      "questionId": 426,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.1.d.mp3"
+    },
+    {
+      "id": 1460,
+      "optionText": "ɒn hə fɜst mɔnɪŋ ʃi fɛlt stɹɛst",
+      "isCorrect": true,
+      "questionId": 427,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.2.a.mp3"
+    },
+    {
+      "id": 1461,
+      "optionText": "ɒn hɚ fɝst mɔɚ̆nɪŋ ʃi fɛlt̚ stɹɛst",
+      "isCorrect": false,
+      "questionId": 427,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.2.b.mp3"
+    },
+    {
+      "id": 1462,
+      "optionText": "ɑn hɜ fəst mɔnɪŋ ʃi fɛlt̚ stɹɛst",
+      "isCorrect": false,
+      "questionId": 427,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.2.c.mp3"
+    },
+    {
+      "id": 1463,
+      "optionText": "ɒn həɹ fɜɹst mɔɹnɪŋ ʃi fɛlt̚ stɹɛst",
+      "isCorrect": false,
+      "questionId": 427,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.2.d.mp3"
+    },
+    {
+      "id": 1464,
+      "optionText": "ænd wɒʃt hə feɪ̆s ɪn ə hʌɹɪ",
+      "isCorrect": true,
+      "questionId": 428,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.3.a.mp3"
+    },
+    {
+      "id": 1465,
+      "optionText": "ænd wɑʃt hə feɪ̆s ɪn ə hʌɹɪ",
+      "isCorrect": false,
+      "questionId": 428,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.3.b.mp3"
+    },
+    {
+      "id": 1466,
+      "optionText": "ænd wɒʃt hə feɪ̆s ɪn ə hɝɪ",
+      "isCorrect": false,
+      "questionId": 428,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.3.c.mp3"
+    },
+    {
+      "id": 1467,
+      "optionText": "ænd wɒʃt hɚ feɪ̆s ɪn ə hʌɹi",
+      "isCorrect": false,
+      "questionId": 428,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.3.d.mp3"
+    },
+    {
+      "id": 1468,
+      "optionText": "bəkɑz nɔməlĭ ju wʊd əʊ̆nlĭ ɛkspɛkt̚ tə si ɪt ɪn ə dɒg ɔɹə gəʊ̆t",
+      "isCorrect": true,
+      "questionId": 429,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.4.a.mp3"
+    },
+    {
+      "id": 1469,
+      "optionText": "bikɑz nɔməlĭ ju wʊd əʊ̆nlĭ ɛkspɛkt tə si ɪt̚ ɪn ə dɒg ɔɹə goʊ̆t̚",
+      "isCorrect": false,
+      "questionId": 429,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.4.b.mp3"
+    },
+    {
+      "id": 1470,
+      "optionText": "bəkʌz nɔməlĭ ju wud əʊ̆nlĭ ɛkspɛkt̚ tə si ɪt ɪn ə dɒg əɹə goʊ̆t",
+      "isCorrect": false,
+      "questionId": 429,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.4.c.mp3"
+    },
+    {
+      "id": 1471,
+      "optionText": "bəkɑz nɔɚ̆məlĭ ju wʊd oʊ̆nlĭ ɛkspɛkt̚ tə si ɪt ɪn ə dɑg ɔɹə gəʊ̆t",
+      "isCorrect": false,
+      "questionId": 429,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.4.d.mp3"
+    },
+    {
+      "id": 1472,
+      "optionText": "ðə gusɪz əʊ̆nə mɛɹĭ hæɹɪsn̩ kɛpt kɔlɪŋ kɒmə kɒmə",
+      "isCorrect": true,
+      "questionId": 430,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.5.a.mp3"
+    },
+    {
+      "id": 1473,
+      "optionText": "ðə gusɪz oʊ̆nə mɛɹĭ hæɹɪsn̩ kɛpt kɑlɪŋ kɒmə kɒmə",
+      "isCorrect": false,
+      "questionId": 430,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.5.b.mp3"
+    },
+    {
+      "id": 1474,
+      "optionText": "ðə gusɪz əʊ̆nɚ mɛɚ̆ĭ hɛɚ̆ɪsn̩ kɛpt kɔlɪŋ kɒmə kɒmə",
+      "isCorrect": false,
+      "questionId": 430,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.5.c.mp3"
+    },
+    {
+      "id": 1475,
+      "optionText": "ðə gusɪz əʊ̆nə mɛə̆ɹĭ hɛə̆ɹɪsn̩ kɛpt kɔlɪŋ kɑmə kɑmə",
+      "isCorrect": false,
+      "questionId": 430,
+      "feedback": null,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16B.Audio/16B.5.d.mp3"
     }
   ],
   "ExtraOption": []
