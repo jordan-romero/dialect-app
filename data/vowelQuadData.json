@@ -1,0 +1,127 @@
+{
+  "id": 12,
+  "lessonId": 8,
+  "quizType": "vowelQuad",
+  "title": "Interactive Vowel Quadrilateral",
+  "instructions": "Click play to listen to the presented vowel, then click where it belongs on the quadrilateral.",
+  "questions": [
+    {
+      "id": 417,
+      "text": "Interactive Vowel Quadrilateral"
+    }
+  ],
+  "items": [
+    {
+      "symbol": "i",
+      "parts": [
+        "i"
+      ],
+      "rhotic": false,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/i.wav",
+      "example": "FL{EE}CE"
+    },
+    {
+      "symbol": "ɪ",
+      "parts": [
+        "ɪ"
+      ],
+      "rhotic": false,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/i%CC%86.wav",
+      "example": "K{I}T"
+    },
+    {
+      "symbol": "ɛ",
+      "parts": [
+        "ɛ"
+      ],
+      "rhotic": false,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%9B.wav",
+      "example": "DR{E}SS"
+    },
+    {
+      "symbol": "æ",
+      "parts": [
+        "æ"
+      ],
+      "rhotic": false,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C3%A6.wav",
+      "example": "TR{A}P"
+    },
+    {
+      "symbol": "ɑ",
+      "parts": [
+        "ɑ"
+      ],
+      "rhotic": false,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%91.wav",
+      "example": "L{O}T"
+    },
+    {
+      "symbol": "ʌ",
+      "parts": [
+        "ʌ"
+      ],
+      "rhotic": false,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%CA%8C.wav",
+      "example": "STR{U}T"
+    },
+    {
+      "symbol": "ʊ",
+      "parts": [
+        "ʊ"
+      ],
+      "rhotic": false,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%CA%8A.wav",
+      "example": "F{OO}T"
+    },
+    {
+      "symbol": "u",
+      "parts": [
+        "u"
+      ],
+      "rhotic": false,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/u.wav",
+      "example": "G{OO}SE"
+    },
+    {
+      "symbol": "ə",
+      "parts": [
+        "ə"
+      ],
+      "rhotic": false,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%99.wav",
+      "example": "COMM{A}"
+    },
+    {
+      "symbol": "ɚ",
+      "parts": [
+        "ɚ"
+      ],
+      "rhotic": true,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%9A.wav",
+      "example": "LETT{ER}"
+    },
+    {
+      "symbol": "ɝ",
+      "parts": [
+        "ɝ"
+      ],
+      "rhotic": true,
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%9D.wav",
+      "example": "N{UR}SE"
+    }
+  ],
+  "chartAudio": {
+    "i": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/i.mp3",
+    "u": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/u.mp3",
+    "æ": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C3%A6.mp3",
+    "ɑ": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%91.mp3",
+    "ə": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%99.mp3",
+    "ɚ": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%9A.mp3",
+    "ɛ": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%9B.mp3",
+    "ɝ": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%9D.mp3",
+    "ʊ": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%CA%8A.mp3",
+    "ʌ": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%CA%8C.mp3",
+    "ɪ": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/i%CC%86.wav"
+  }
+}

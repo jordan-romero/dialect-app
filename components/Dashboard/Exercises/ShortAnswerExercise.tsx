@@ -21,6 +21,7 @@ import QuizNavigation from './QuizNavigation'
 import QuizSkeleton from './QuizSkeleton'
 import { postQuizAnswers, fetchQuizProgress } from './quizApi'
 import { useIpaKeyboard } from '../../Community/IpaKeyboardPip'
+import { useExerciseDraft } from './useExerciseDraft'
 
 interface ShortAnswerQuizProps {
   lessonId: number
@@ -63,6 +64,13 @@ const splitPrompt = (text: string) => {
   return null
 }
 
+/** Typed answers ({questionId: {optionId: text}}), position and reveals. */
+interface ShortAnswerDraft {
+  answers: Record<number, Record<number, string>>
+  questionIndex: number
+  revealed: number[]
+}
+
 const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
   lessonId,
   quizIndex,
@@ -73,16 +81,28 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
   const [answers, setAnswers] = useState<
     Record<number, Record<number, string>>
   >({})
-  const [showSentence, setShowSentence] = useState(false)
+  // Questions whose answer/sentence has been revealed, kept per question so
+  // paging back and forth doesn't make the learner reveal again.
+  const [revealedQuestionIds, setRevealedQuestionIds] = useState<Set<number>>(
+    new Set(),
+  )
   const [isQuestionComplete, setIsQuestionComplete] = useState(false)
   const [isCompleted, setIsCompleted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [progressLoaded, setProgressLoaded] = useState(false)
   const [focusedOptionId, setFocusedOptionId] = useState<number | null>(null)
   const toast = useToast()
   const ipaKeyboard = useIpaKeyboard()
 
   const currentQuiz = quizzes[quizIndex]
   const currentQuestion = currentQuiz?.questions[currentQuestionIndex]
+  const showSentence =
+    !!currentQuestion && revealedQuestionIds.has(currentQuestion.id)
+  const revealCurrent = () => {
+    if (!currentQuestion) return
+    const id = currentQuestion.id
+    setRevealedQuestionIds((prev) => new Set(prev).add(id))
+  }
 
   const isUnconnectedPrompt =
     currentQuestion?.text.includes(UNCONNECTED_MARKER) ?? false
@@ -125,15 +145,68 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
         }
       } catch (error) {
         console.error('Error loading quiz progress:', error)
+      } finally {
+        setProgressLoaded(true)
       }
     }
 
     loadProgress()
   }, [currentQuiz, lessonId])
 
+  // Keep unfinished answers on this device until Finish.
+  useExerciseDraft<ShortAnswerDraft>({
+    lessonId,
+    quizId: currentQuiz?.id,
+    ready: progressLoaded,
+    isCompleted,
+    value: {
+      answers,
+      questionIndex: currentQuestionIndex,
+      revealed: Array.from(revealedQuestionIds),
+    },
+    isEmpty: (d) =>
+      d.questionIndex === 0 &&
+      d.revealed.length === 0 &&
+      Object.values(d.answers).every((q) =>
+        Object.values(q ?? {}).every((text) => !text),
+      ),
+    parse: (raw) => {
+      const d = raw as Partial<ShortAnswerDraft> | null
+      if (!currentQuiz || !d || typeof d !== 'object') return null
+      if (typeof d.answers !== 'object' || !d.answers) return null
+      const answersOut: ShortAnswerDraft['answers'] = {}
+      for (const question of currentQuiz.questions) {
+        const saved = (d.answers as Record<string, unknown>)[question.id]
+        if (!saved || typeof saved !== 'object') continue
+        const byOption: Record<number, string> = {}
+        for (const option of question.answerOptions) {
+          const text = (saved as Record<string, unknown>)[option.id]
+          if (typeof text === 'string') byOption[option.id] = text
+        }
+        answersOut[question.id] = byOption
+      }
+      const questionIds = new Set(currentQuiz.questions.map((q) => q.id))
+      const index = Number(d.questionIndex)
+      return {
+        answers: answersOut,
+        questionIndex:
+          Number.isInteger(index) && index >= 0
+            ? Math.min(index, currentQuiz.questions.length - 1)
+            : 0,
+        revealed: Array.isArray(d.revealed)
+          ? d.revealed.filter((id): id is number => questionIds.has(id))
+          : [],
+      }
+    },
+    onRestore: (d) => {
+      setAnswers((prev) => ({ ...prev, ...d.answers }))
+      setRevealedQuestionIds(new Set(d.revealed))
+      setCurrentQuestionIndex(d.questionIndex)
+    },
+  })
+
   useEffect(() => {
     setIsQuestionComplete(false)
-    setShowSentence(false)
   }, [currentQuestion])
 
   // Auto-focus the first answer input when the question changes so the IPA
@@ -175,7 +248,6 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
       onComplete()
     } else {
       setCurrentQuestionIndex((prevIndex) => prevIndex + 1)
-      setShowSentence(false)
     }
   }
 
@@ -228,10 +300,10 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
     audio.play()
   }
 
-  const isNextDisabled = !(
-    showSentence ||
-    (allInputsFilled && !revealSentenceOption)
-  )
+  // Every short-answer question has a Reveal button (Reveal Answer or Reveal
+  // Sentence), and the learner must click it before moving on — typing an
+  // attempt alone isn't enough.
+  const isNextDisabled = !showSentence
 
   // Spell out what's still blocking the Next/Finish button. The gate is a
   // two-step chain on reveal questions (fill everything in, then reveal), and
@@ -240,8 +312,10 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
     ? undefined
     : !allInputsFilled
     ? 'Answer every prompt above to continue'
-    : revealSentenceOption && !showSentence
-    ? 'Reveal the sentence to continue'
+    : !showSentence
+    ? revealSentenceOption
+      ? 'Reveal the sentence to continue'
+      : 'Reveal the answer to continue'
     : undefined
 
   if (!currentQuiz) return <QuizSkeleton />
@@ -398,7 +472,7 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
               hasArrow
             >
               <Button
-                onClick={() => setShowSentence(true)}
+                onClick={revealCurrent}
                 mt={4}
                 variant="brandWhite"
                 isDisabled={showSentence || !allInputsFilled}
@@ -429,7 +503,7 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
               hasArrow
             >
               <Button
-                onClick={() => setShowSentence(true)}
+                onClick={revealCurrent}
                 mt={4}
                 variant="brandWhite"
                 isDisabled={!allInputsFilled}

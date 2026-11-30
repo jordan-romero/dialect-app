@@ -113,11 +113,11 @@ export const ChartVisual = () => {
 
 // 2. The IPA Advantage: a script line marked up in IPA, the way actors do it.
 const LINE: [string, string][] = [
-  ['To', 'tə'],
+  ['To', 'tʊ'],
   ['be,', 'bi'],
-  ['or', 'ɔɹ'],
+  ['or', 'ɔɚ̆'],
   ['not', 'nɑt'],
-  ['to', 'tə'],
+  ['to', 'tʊ'],
   ['be', 'bi'],
 ]
 
@@ -170,18 +170,20 @@ export const ScriptVisual = () => {
 
 // 3. Complete Control: flip one word between two accents.
 const ACCENTS = [
-  { label: 'American', ipa: '/bæθ/' },
-  { label: 'British RP', ipa: '/bɑːθ/' },
+  { label: 'GenAm', ipa: '/bæθ/' },
+  { label: 'British RP', ipa: '/bɑθ/' },
 ]
 
 export const AccentToggleVisual = () => {
   const reduce = useReducedMotion()
   const [i, setI] = useState(0)
+  // Cycle on its own until the visitor picks an accent themselves.
+  const [picked, setPicked] = useState(false)
   useEffect(() => {
-    if (reduce) return
+    if (reduce || picked) return
     const id = setInterval(() => setI((n) => (n + 1) % ACCENTS.length), 2400)
     return () => clearInterval(id)
-  }, [reduce])
+  }, [reduce, picked])
 
   return (
     <Flex
@@ -230,10 +232,8 @@ export const AccentToggleVisual = () => {
         </Box>
       </Box>
       <HStack
-        as="button"
-        type="button"
-        onClick={() => setI((n) => (n + 1) % ACCENTS.length)}
-        aria-label={`Showing ${ACCENTS[i].label}. Switch accent`}
+        role="group"
+        aria-label="Accent"
         spacing={0}
         p={1}
         bg="white"
@@ -243,7 +243,14 @@ export const AccentToggleVisual = () => {
       >
         {ACCENTS.map((a, k) => (
           <Box
+            as="button"
+            type="button"
             key={a.label}
+            onClick={() => {
+              setI(k)
+              setPicked(true)
+            }}
+            aria-pressed={i === k}
             position="relative"
             px={3}
             py={1.5}

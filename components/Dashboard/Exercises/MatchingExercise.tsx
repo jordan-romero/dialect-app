@@ -7,6 +7,7 @@ import QuizSkeleton from './QuizSkeleton'
 import { shuffleArray } from './shuffle'
 import { postQuizAnswers, fetchQuizProgress } from './quizApi'
 import InstructionsBox from './InstructionsBox'
+import { useExerciseDraft } from './useExerciseDraft'
 
 interface MatchingExerciseProps {
   lessonId: number
@@ -86,6 +87,7 @@ const MatchingExercise: React.FC<MatchingExerciseProps> = ({
   const [selection, setSelection] = useState<Selection>(null)
   const [isCompleted, setIsCompleted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [progressLoaded, setProgressLoaded] = useState(false)
 
   const groups = useMemo(
     () => groupByFrame(quizData?.questions ?? []),
@@ -110,19 +112,49 @@ const MatchingExercise: React.FC<MatchingExerciseProps> = ({
   useEffect(() => {
     const load = async () => {
       if (!quizData) return
-      const data = await fetchQuizProgress(quizData.id, lessonId)
-      if (!data) return
-      setIsCompleted(data.isCompleted)
-      const restored: Record<number, string> = {}
-      for (const a of data.answers) {
-        if (a.textAnswer && a.textAnswer !== 'pending') {
-          restored[a.questionId] = a.textAnswer
+      try {
+        const data = await fetchQuizProgress(quizData.id, lessonId)
+        if (!data) return
+        setIsCompleted(data.isCompleted)
+        const restored: Record<number, string> = {}
+        for (const a of data.answers) {
+          if (a.textAnswer && a.textAnswer !== 'pending') {
+            restored[a.questionId] = a.textAnswer
+          }
         }
+        if (Object.keys(restored).length) setAnswers(restored)
+      } catch (error) {
+        console.error('Error loading quiz progress:', error)
+      } finally {
+        setProgressLoaded(true)
       }
-      if (Object.keys(restored).length) setAnswers(restored)
     }
     load()
   }, [quizData, lessonId])
+
+  // Keep unfinished matches ({questionId: word}) on this device until Finish.
+  // Keyed by question, so the shuffled columns don't matter.
+  useExerciseDraft<Record<number, string>>({
+    lessonId,
+    quizId: quizData?.id,
+    ready: progressLoaded,
+    isCompleted,
+    value: answers,
+    isEmpty: (a) => Object.keys(a).length === 0,
+    parse: (raw) => {
+      if (!raw || typeof raw !== 'object') return null
+      const out: Record<number, string> = {}
+      for (const group of groups) {
+        for (const pair of group.pairs) {
+          const word = (raw as Record<string, unknown>)[pair.questionId]
+          if (typeof word === 'string' && group.words.includes(word))
+            out[pair.questionId] = word
+        }
+      }
+      return out
+    },
+    onRestore: (a) => setAnswers((prev) => ({ ...prev, ...a })),
+  })
 
   const allCorrect = useMemo(() => {
     const pairs = groups.flatMap((g) => g.pairs)

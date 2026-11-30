@@ -130,6 +130,45 @@ export async function getUnlockedCourseIds(
   return unlocked
 }
 
+// Lesson ids the user has completed (LessonProgress.progress >= 100). Applies
+// to every role: the course sidebar locks lessons by progress for teachers
+// and admins too, so the library does the same.
+export async function getCompletedLessonIds(
+  prisma: PrismaClient,
+  viewer: Viewer,
+): Promise<Set<number>> {
+  const completed = new Set<number>()
+  if (!viewer?.sub) return completed
+  const user = await prisma.user.findUnique({
+    where: { auth0Id: viewer.sub },
+    select: { id: true },
+  })
+  if (!user) return completed
+  const lp = await prisma.lessonProgress.findMany({
+    where: { userId: user.id, progress: { gte: 100 } },
+    select: { lessonId: true },
+  })
+  lp.forEach((r) => completed.add(r.lessonId))
+  return completed
+}
+
+// Within one phase, the lessons the learner has reached: a lesson is reached
+// when every lesson before it in the phase (in display order) is complete —
+// the rule the course sidebar (CourseSideBar.isLessonLocked) applies. Pass
+// the phase's lessons already sorted by display order.
+export function reachedLessonIds(
+  lessons: { id: number }[],
+  completed: Set<number>,
+): Set<number> {
+  const reached = new Set<number>()
+  let prevComplete = true
+  for (const l of lessons) {
+    if (prevComplete) reached.add(l.id)
+    prevComplete = prevComplete && completed.has(l.id)
+  }
+  return reached
+}
+
 // Server-side access check for a single lesson's content, mirroring the gate
 // in /api/quizzes: the lesson's phase must be unlocked, and gated lessons
 // require purchase. Endpoints that serve a fixed lesson's audio/data must call

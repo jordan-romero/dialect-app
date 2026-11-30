@@ -28,7 +28,7 @@ import {
 } from 'react-icons/fi'
 import { IconType } from 'react-icons'
 import { Resource } from '../Course/courseTypes'
-import IframeWithSkeleton from './IframeWithSkeleton'
+import IframeWithSkeleton, { googleDocViewerUrl } from './IframeWithSkeleton'
 import { COMPLETION_ILLUSTRATION } from './lessonIllustration'
 
 type LessonOutroProps = {
@@ -186,9 +186,8 @@ const LessonOutro = ({ resources }: LessonOutroProps) => {
 
                   {canPreview && expanded && (
                     <IframeWithSkeleton
-                      src={`https://docs.google.com/viewer?url=${encodeURIComponent(
-                        resource.url,
-                      )}&embedded=true`}
+                      src={googleDocViewerUrl(resource.url)}
+                      openUrl={resource.url}
                       title={resource.name}
                       width="100%"
                       height="24rem"

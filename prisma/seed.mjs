@@ -50,6 +50,13 @@ async function resetSequence(table) {
   )
 }
 
+// Content rows taken out of seed-data.json. Upserting never deletes, so these
+// are removed explicitly. Only list rows nothing else references.
+const REMOVED = {
+  // Rhyming Words Q2: "Nought", a duplicate of "Naught" (beta notes, Nov 2026).
+  answerOption: [1275],
+}
+
 async function main() {
   console.log('Seeding content (upsert, FK-safe order)…')
 
@@ -69,6 +76,13 @@ async function main() {
   await seedModel('AnswerOption', prisma.answerOption, data.AnswerOption)
   await seedModel('ExtraOption', prisma.extraOption, data.ExtraOption ?? [])
   await seedModel('Resource', prisma.resource, data.Resource)
+
+  for (const [model, ids] of Object.entries(REMOVED)) {
+    const { count } = await prisma[model].deleteMany({
+      where: { id: { in: ids } },
+    })
+    console.log(`  ${model}: removed ${count}`)
+  }
 
   console.log('Resetting id sequences…')
   for (const t of [

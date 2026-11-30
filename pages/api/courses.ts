@@ -39,6 +39,7 @@ import {
 } from '../../lib/access'
 
 const prisma = new PrismaClient()
+const COURSE_URL_TTL = 6 * 60 * 60 // seconds
 
 export default async function handler(
   req: NextApiRequest,
@@ -64,6 +65,15 @@ export default async function handler(
                 orderBy: {
                   order: 'asc',
                 },
+                // Only to work out hasAudio below; stripped before sending.
+                include: {
+                  questions: {
+                    select: {
+                      audioUrl: true,
+                      answerOptions: { select: { audioUrl: true } },
+                    },
+                  },
+                },
               },
             },
             orderBy: [
@@ -80,6 +90,20 @@ export default async function handler(
       const email = session.user.email
       const paid = await hasPaidAccess(prisma, session.user)
       const unlockedCourses = await getUnlockedCourseIds(prisma, session.user)
+      // Each quiz says whether any question or answer has audio (the lesson
+      // shows a sound icon by its title); the questions themselves stay out.
+      courses.forEach((c: any) =>
+        (c.lessons || []).forEach((l: any) => {
+          l.quiz = (l.quiz || []).map(({ questions, ...quiz }: any) => ({
+            ...quiz,
+            hasAudio: (questions || []).some(
+              (q: any) =>
+                !!q.audioUrl ||
+                (q.answerOptions || []).some((o: any) => !!o.audioUrl),
+            ),
+          }))
+        }),
+      )
       const gated = courses.map((c: any) => {
         const phaseUnlocked = unlockedCourses.has(c.id)
         return {
@@ -90,7 +114,10 @@ export default async function handler(
           ),
         }
       })
-      res.status(200).json(await signDeep(gated))
+      // The dashboard fetches this once and keeps it for the whole sitting,
+      // so the default 1h links went stale mid-session (a handout opened
+      // after an hour came up empty until a refresh re-signed it).
+      res.status(200).json(await signDeep(gated, COURSE_URL_TTL))
     } catch (error) {
       console.error('Error fetching courses:', error)
       res.status(500).json({ message: 'Error fetching courses' })

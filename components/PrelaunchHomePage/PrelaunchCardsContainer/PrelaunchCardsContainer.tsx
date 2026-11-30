@@ -35,7 +35,7 @@ const cardsData: CardData[] = [
   {
     icon: FaGraduationCap,
     header: 'The IPA Advantage',
-    body: 'Our first series, “The Actor’s Guide to IPA and Accents,” teaches you to read and write the IPA, chart any dialect you choose, and make consistent, compelling choices that elevate your performance. Each lesson comes with exercises to gauge your progress.',
+    body: 'Our first series, “The Actor’s Guide to IPA and Accents,” teaches you to read and write using the IPA, how to chart out a dialect using British Received Pronunciation as an example, and how to marry consistent dialect choices to your performance. Each lesson comes with exercises to gauge your progress.',
     buttonText: 'Read testimonials',
     href: '#testimonials',
   },

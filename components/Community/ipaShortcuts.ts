@@ -227,7 +227,7 @@ export const formatDirectShortcut = (shortcut: string): string => {
   const shift = shortcut.startsWith('shift+')
   const keys = shortcut.replace(/^(shift\+)?alt\+/, '')
   const keyLabel = (keys.match(/Arrow(?:Up|Down|Left|Right)|./g) ?? [])
-    .map((k) => ARROW_LABELS[k] ?? k.toUpperCase())
+    .map((k) => ARROW_LABELS[k] ?? k.toLowerCase())
     .join('')
   return `${shift ? 'Shift+' : ''}${ipaModifierLabel()}+${keyLabel}`
 }
@@ -247,7 +247,7 @@ const getSingleShortcut = (symbol: string): string | null => {
     }
   }
 
-  if (PLAIN_KEYS.test(symbol)) return symbol.toUpperCase()
+  if (PLAIN_KEYS.test(symbol)) return symbol
   return null
 }
 
@@ -255,7 +255,7 @@ const getSingleShortcut = (symbol: string): string | null => {
  * Keyboard shortcut for any symbol on the keyboard. Single symbols have a
  * direct or T9 shortcut (or are a plain key); multi-character symbols such as
  * diphthongs, affricates and precomposed letters are spelled out as the
- * sequence of shortcuts that types them, e.g. "eɪ̆" → "E, Option+I, Option+..".
+ * sequence of shortcuts that types them, e.g. "eɪ̆" → "e, Option+i, Option+..".
  */
 export const getSymbolShortcut = (symbol: string): string | null => {
   const single = getSingleShortcut(symbol)

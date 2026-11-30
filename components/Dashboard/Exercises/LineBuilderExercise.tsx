@@ -17,6 +17,7 @@ import QuizSkeleton from './QuizSkeleton'
 import { shuffleArray } from './shuffle'
 import { postQuizAnswers, fetchQuizProgress } from './quizApi'
 import InstructionsBox from './InstructionsBox'
+import { useExerciseDraft } from './useExerciseDraft'
 
 // Hamlet's Advice pts. 2 and 3. One question per word or phrase, a few
 // transcriptions each, but the learner should feel they're transcribing a
@@ -37,6 +38,13 @@ import InstructionsBox from './InstructionsBox'
 // A correct pick stays on screen, green, before the line fills in and the next
 // word's choices replace it, so the advance doesn't jump under the learner.
 const ADVANCE_DELAY_MS = 1000
+
+/** Solved words ({questionId: optionId}), wrong tries, and the line shown. */
+interface LineBuilderDraft {
+  picked: Record<number, number>
+  misses: Record<number, number[]>
+  sentenceIndex: number
+}
 
 interface LineBuilderProps {
   lessonId: number
@@ -60,6 +68,7 @@ const LineBuilderExercise: React.FC<LineBuilderProps> = ({
   const [isCompleted, setIsCompleted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [heldOptionId, setHeldOptionId] = useState<number | null>(null)
+  const [progressLoaded, setProgressLoaded] = useState(false)
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Don't let a pending advance fire after unmount / "Try again".
@@ -109,9 +118,56 @@ const LineBuilderExercise: React.FC<LineBuilderProps> = ({
         setPicked((prev) => ({ ...restored, ...prev }))
       })
       .catch((error) => console.error('Error loading quiz progress:', error))
+      .finally(() => setProgressLoaded(true))
     // Keyed on the id: the quiz object is rebuilt on every quizzes refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quiz?.id, lessonId])
+
+  // Keep unfinished progress on this device until Finish. Keyed by question
+  // and option id, so the shuffled choices don't matter.
+  useExerciseDraft<LineBuilderDraft>({
+    lessonId,
+    quizId: quiz?.id,
+    ready: progressLoaded,
+    isCompleted,
+    value: { picked, misses, sentenceIndex },
+    isEmpty: (d) =>
+      d.sentenceIndex === 0 &&
+      Object.keys(d.picked).length === 0 &&
+      Object.keys(d.misses).length === 0,
+    parse: (raw) => {
+      const d = raw as Partial<LineBuilderDraft> | null
+      if (!quiz || !d || typeof d.picked !== 'object' || !d.picked) return null
+      const pickedOut: Record<number, number> = {}
+      const missesOut: Record<number, number[]> = {}
+      for (const q of quiz.questions) {
+        const optionIds = new Set(q.answerOptions.map((o) => o.id))
+        const p = (d.picked as Record<string, unknown>)[q.id]
+        if (typeof p === 'number' && optionIds.has(p)) pickedOut[q.id] = p
+        const m = (d.misses as Record<string, unknown> | undefined)?.[q.id]
+        if (Array.isArray(m)) {
+          const ids = m.filter(
+            (id): id is number => typeof id === 'number' && optionIds.has(id),
+          )
+          if (ids.length) missesOut[q.id] = ids
+        }
+      }
+      const index = Number(d.sentenceIndex)
+      return {
+        picked: pickedOut,
+        misses: missesOut,
+        sentenceIndex:
+          Number.isInteger(index) && index >= 0
+            ? Math.min(index, Math.max(0, sentences.length - 1))
+            : 0,
+      }
+    },
+    onRestore: (d) => {
+      setPicked((prev) => ({ ...prev, ...d.picked }))
+      setMisses(d.misses)
+      setSentenceIndex(d.sentenceIndex)
+    },
+  })
 
   if (!quiz || sentences.length === 0) return <QuizSkeleton />
 
@@ -230,7 +286,7 @@ const LineBuilderExercise: React.FC<LineBuilderProps> = ({
                     lineHeight="short"
                     color={
                       done
-                        ? 'purple.900'
+                        ? 'text.accent'
                         : isCurrent
                         ? 'brand.iris'
                         : 'gray.400'

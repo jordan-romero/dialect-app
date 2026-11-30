@@ -217,6 +217,33 @@ function decodeDragAndDrop(
       }
     return { entries: [entry(studentPairs || null, show(pairs), 'Pairs')] }
   }
+  // Same rule as isRhymingSelect in the exercise: the new type, or Rhyming
+  // Words Q2's single 'thought' column.
+  const selectCats = q.categories || []
+  if (
+    q.questionType === 'rhymingSelect' ||
+    (selectCats.length === 1 && selectCats[0].toLowerCase() === 'thought')
+  ) {
+    // Picks saved as { selectedIds }; answers from the older drag version of
+    // this question were saved as a categories board.
+    const expected = q.answerOptions
+      .filter((o) => o.isCorrect)
+      .map((o) => o.optionText)
+      .join(', ')
+    const picked: string[] = data?.selectedIds
+      ? (data.selectedIds as unknown[])
+          .map((id) => byId.get(Number(id))?.optionText)
+          .filter((t): t is string => !!t)
+      : Object.values<any[]>(data?.categories || {})
+          .flat()
+          .map((w) => w?.optionText ?? String(w))
+    if (raw === 'completed')
+      return {
+        entries: [entry(null, expected)],
+        note: 'Completed; the board wasn’t saved.',
+      }
+    return { entries: [entry(picked.join(', ') || null, expected, 'Picked')] }
+  }
   // rhymingCategories: buckets saved under "0","1",… (index into categories)
   const cats = q.categories || []
   const nameOf = (key: string) =>
@@ -299,6 +326,14 @@ function decodeFileBased(
       }
     }
     case 'vowelQuad': {
+      // Reworked as a builder (Nov 2026), which saves only "completed";
+      // answers from the old drag-onto-the-chart version still decode below.
+      if (raw === 'completed') {
+        return {
+          entries: [],
+          note: 'Completed. This exercise doesn’t save the student’s individual answers.',
+        }
+      }
       const d = dataFile('public/vowelQuadrilateralData.json')
       if (!d) return null
       return {

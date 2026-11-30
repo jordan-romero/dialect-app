@@ -76,6 +76,11 @@ word-context folder, so its word-context symbols are covered by the 28 clips in
 This table is a reference for what exists, **not** a list of what to attach —
 only `Diphthongs & Triphtongs/audio` is wired up today. See the rule above.
 
+`5B.Audio` is **Scott's** voice (confirmed by Jordan, 29 Nov 2026). The
+Interactive Consonant Rectangle's symbol bank plays it through
+`pages/api/consonantRectangleAudio.ts`. The vowel charts are to use Krista's
+recordings; whose voice `6B.Audio` is hasn't been confirmed.
+
 ## Underline markup in the word-context quizzes
 
 All 124 words in quizzes 8, 9 and 11 now carry `{...}` markup, authored in

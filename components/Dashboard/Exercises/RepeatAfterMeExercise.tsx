@@ -15,6 +15,7 @@ import {
   Td,
   useDisclosure,
   useToast,
+  Tooltip,
 } from '@chakra-ui/react'
 import {
   MdMic,
@@ -27,6 +28,12 @@ import QuizNavigation from './QuizNavigation'
 import QuizSkeleton from './QuizSkeleton'
 import { renderRich, renderUnderlined } from './UnderlineMarkup'
 import InstructionsBox from './InstructionsBox'
+import { useUnsavedWork } from './useExerciseDraft'
+import {
+  useMicPermission,
+  isPermissionError,
+  MIC_BLOCKED_TEXT,
+} from './useMicPermission'
 
 /**
  * Renders a transcription with `{...}` marking the RP sound the clip teaches,
@@ -101,6 +108,9 @@ export const RepeatAfterMeExercise: React.FC<Props> = ({
   const mediaRecorderRef = useRef<MediaRecorder | null>(null)
   const chunksRef = useRef<BlobPart[]>([])
   const toast = useToast()
+  const mic = useMicPermission()
+  // Recordings are never kept, so any on screen are work a reload would lose.
+  useUnsavedWork(isRecording || Object.keys(recordings).length > 0)
 
   useEffect(() => {
     fetch(`/api/repeatAfterMe?lessonId=${lessonId}`)
@@ -157,6 +167,11 @@ export const RepeatAfterMeExercise: React.FC<Props> = ({
       setIsRecording(true)
     } catch (e) {
       console.error('Microphone error:', e)
+      if (isPermissionError(e)) {
+        // The disabled button's tooltip explains it from here on.
+        mic.markDenied()
+        return
+      }
       toast({
         title: 'Microphone unavailable',
         description:
@@ -327,14 +342,22 @@ export const RepeatAfterMeExercise: React.FC<Props> = ({
           Play clip
         </Button>
         {!isRecording ? (
-          <Button
-            leftIcon={<MdMic />}
-            onClick={startRecording}
-            colorScheme="red"
-            variant="outline"
+          <Tooltip
+            label={MIC_BLOCKED_TEXT}
+            isDisabled={!mic.isBlocked}
+            shouldWrapChildren
+            hasArrow
           >
-            Record yourself
-          </Button>
+            <Button
+              leftIcon={<MdMic />}
+              onClick={startRecording}
+              colorScheme="red"
+              variant="outline"
+              isDisabled={mic.isBlocked}
+            >
+              Record yourself
+            </Button>
+          </Tooltip>
         ) : (
           <Button
             leftIcon={<MdStop />}
@@ -383,6 +406,8 @@ export const RepeatAfterMeExercise: React.FC<Props> = ({
         disabledReason={
           isRecording
             ? 'Stop recording to continue'
+            : mic.isBlocked
+            ? 'Allow microphone access to record yourself and continue'
             : 'Record yourself to continue'
         }
       />

@@ -58,7 +58,7 @@ export const renderInstructionText = (text: string): React.ReactNode =>
 
 const Label = () => (
   <Text as="span" fontWeight="bold">
-    Instructions:
+    INSTRUCTIONS:
   </Text>
 )
 

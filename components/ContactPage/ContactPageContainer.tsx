@@ -10,7 +10,7 @@ import {
   Stack,
   Text,
 } from '@chakra-ui/react'
-import { FaEnvelope, FaMicrophoneAlt, FaRegLightbulb } from 'react-icons/fa'
+import { FaEnvelope, FaRegLightbulb } from 'react-icons/fa'
 import ContactPageFormContainer from './ContactPageForm/ContactPageFormContainer'
 import { motion } from 'framer-motion'
 import {
@@ -25,11 +25,6 @@ const perks = [
     icon: FaRegLightbulb,
     title: 'Course updates',
     body: 'Hear first when new lessons, tools, and exercises go live.',
-  },
-  {
-    icon: FaMicrophoneAlt,
-    title: 'Dialect tips',
-    body: 'Occasional notes from the coaches on what’s working in the studio.',
   },
   {
     icon: FaEnvelope,

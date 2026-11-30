@@ -34,7 +34,7 @@ interface Lesson {
   title: string
   displayOrder: number | null
   locked: boolean
-  lockReason: 'phase' | 'paid' | null
+  lockReason: 'phase' | 'paid' | 'progress' | null
   resources: Resource[]
 }
 interface Phase {
@@ -189,6 +189,18 @@ const PhaseSection: React.FC<{ phase: Phase }> = ({ phase }) => {
                 {lesson.locked && lesson.lockReason === 'paid' && (
                   <Badge colorScheme="purple" variant="subtle">
                     Unlock with full course
+                  </Badge>
+                )}
+                {lesson.locked && lesson.lockReason === 'progress' && (
+                  <Badge
+                    colorScheme="gray"
+                    variant="subtle"
+                    display="flex"
+                    alignItems="center"
+                    gap={1}
+                  >
+                    <Icon as={FiLock} boxSize={3} /> Unlocks when you reach this
+                    lesson
                   </Badge>
                 )}
               </Flex>

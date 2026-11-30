@@ -66,11 +66,42 @@ const popIn = keyframes`
   100% { opacity: 1; transform: translateY(0) scale(1); }
 `
 
-// Wide, keyboard-shaped default. User can drag the corner to resize.
-const DEFAULT_W = 880
-const DEFAULT_H = 540
-const MIN_W = 520
-const MIN_H = 300
+// Compact, keyboard-shaped default. The user can drag the corner to resize;
+// the keys scale with the window (see KEYBOARD_LAYOUT_W) instead of scrolling.
+const DEFAULT_W = 700
+const DEFAULT_H = 450
+const MIN_W = 480
+const MIN_H = 220
+// Width the keyboard is laid out at before scaling. It's drawn at this width
+// and then zoomed to fit the window, so shrinking the window shrinks the keys.
+const KEYBOARD_LAYOUT_W = 860
+const MIN_ZOOM = 0.6
+// Gap kept above the lesson's Previous/Next bar (marked data-lesson-nav), so
+// the keyboard doesn't open on top of it.
+const NAV_GAP = 12
+// Where the keyboard was last placed and how big it was, per browser.
+const PLACEMENT_KEY = 'aa:ipaKeyboard:placement'
+
+type Placement = { x: number; y: number; w: number; h: number }
+
+const readPlacement = (): Placement | null => {
+  try {
+    const raw = window.localStorage.getItem(PLACEMENT_KEY)
+    if (!raw) return null
+    const p = JSON.parse(raw)
+    return [p?.x, p?.y, p?.w, p?.h].every(Number.isFinite) ? p : null
+  } catch {
+    return null
+  }
+}
+
+const savePlacement = (p: Placement) => {
+  try {
+    window.localStorage.setItem(PLACEMENT_KEY, JSON.stringify(p))
+  } catch {
+    /* storage unavailable: the keyboard just won't remember */
+  }
+}
 
 type EditableEl = HTMLInputElement | HTMLTextAreaElement
 
@@ -110,6 +141,10 @@ export const IpaKeyboardProvider = ({
   const [isOpen, setIsOpen] = useState(false)
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null)
   const [size, setSize] = useState({ w: DEFAULT_W, h: DEFAULT_H })
+  // Zoom applied to the keyboard so all of it fits the window.
+  const [zoom, setZoom] = useState(1)
+  const bodyRef = useRef<HTMLDivElement | null>(null)
+  const layoutRef = useRef<HTMLDivElement | null>(null)
   // Once the user explicitly closes it, don't auto-reopen on the next focus.
   const dismissedRef = useRef(false)
   // Per-lesson opt-out: when false, focusing an IPA field won't open the PIP.
@@ -144,14 +179,33 @@ export const IpaKeyboardProvider = ({
   }, [])
 
   const ensurePosition = useCallback(() => {
-    setPos((prev) => {
-      if (prev) return prev
-      if (typeof window === 'undefined') return { x: 24, y: 24 }
-      const { w, h } = sizeRef.current
-      return {
-        x: Math.max(12, window.innerWidth - w - 24),
-        y: Math.max(12, window.innerHeight - h - 80),
-      }
+    if (posRef.current || typeof window === 'undefined') return
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    // Reopen where the learner left it, kept inside the current screen.
+    const saved = readPlacement()
+    // Open above the lesson's Previous/Next bar when there is one.
+    const nav = document.querySelector('[data-lesson-nav]')
+    const bottom = nav ? nav.getBoundingClientRect().top - NAV_GAP : vh - 24
+    const w = Math.min(Math.max(saved?.w ?? DEFAULT_W, MIN_W), vw - 24)
+    const h = Math.min(
+      Math.max(saved?.h ?? DEFAULT_H, MIN_H),
+      Math.max(MIN_H, bottom - 12),
+    )
+    const x = saved ? saved.x : vw - w - 24
+    // First time: just under the field being typed into when it fits there,
+    // otherwise right above the Previous/Next bar.
+    const fieldBottom = activeFieldRef.current?.getBoundingClientRect().bottom
+    const underField =
+      fieldBottom !== undefined && fieldBottom + NAV_GAP + h <= bottom
+        ? fieldBottom + NAV_GAP
+        : null
+    const y = saved ? saved.y : underField ?? bottom - h
+    setSize({ w, h })
+    sizeRef.current = { w, h }
+    setPos({
+      x: Math.max(12, Math.min(x, vw - w - 12)),
+      y: Math.max(12, Math.min(y, vh - 60)),
     })
   }, [])
 
@@ -226,6 +280,9 @@ export const IpaKeyboardProvider = ({
       }
     }
     const onUp = () => {
+      if ((dragRef.current || resizeRef.current) && posRef.current) {
+        savePlacement({ ...posRef.current, ...sizeRef.current })
+      }
       dragRef.current = null
       resizeRef.current = null
     }
@@ -252,6 +309,37 @@ export const IpaKeyboardProvider = ({
       startH: size.h,
     }
   }
+
+  // Scale the keyboard to the window instead of making the learner scroll.
+  useEffect(() => {
+    if (!isOpen) return
+    const body = bodyRef.current
+    const layout = layoutRef.current
+    if (!body || !layout) return
+    const fit = () => {
+      const style = window.getComputedStyle(body)
+      const availW =
+        body.clientWidth -
+        parseFloat(style.paddingLeft) -
+        parseFloat(style.paddingRight)
+      const availH =
+        body.clientHeight -
+        parseFloat(style.paddingTop) -
+        parseFloat(style.paddingBottom)
+      // offsetHeight is the unzoomed layout height of the keyboard.
+      const naturalH = layout.offsetHeight
+      if (availW <= 0 || availH <= 0 || naturalH <= 0) return
+      // Fit the width; anything taller (the accordions under the symbol
+      // grid) scrolls rather than shrinking every key to fit.
+      const next = Math.max(MIN_ZOOM, Math.min(1, availW / KEYBOARD_LAYOUT_W))
+      setZoom((z) => (Math.abs(z - next) > 0.005 ? next : z))
+    }
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(body)
+    ro.observe(layout)
+    return () => ro.disconnect()
+  }, [isOpen])
 
   const handleSymbol = useCallback((symbol: string) => {
     const el = activeFieldRef.current
@@ -331,19 +419,29 @@ export const IpaKeyboardProvider = ({
             {/* Keyboard body. Prevent mousedown default so clicking keys never
                 steals focus from the external IPA field being typed into. */}
             <Box
+              ref={bodyRef}
               flex="1"
               minH={0}
-              overflowY="auto"
+              overflow="auto"
               p={2}
               onMouseDownCapture={(e) => e.preventDefault()}
             >
-              <IPAKeyboard
-                onSymbolClick={handleSymbol}
-                showTextArea={false}
-                hideInstructions={false}
-                persistClickedSymbols={false}
-                title=""
-              />
+              {/* Laid out at a fixed width, then zoomed to fit the window, so
+                  resizing shrinks the keys rather than hiding them. */}
+              <Box
+                ref={layoutRef}
+                w={`${KEYBOARD_LAYOUT_W}px`}
+                mx="auto"
+                style={{ zoom }}
+              >
+                <IPAKeyboard
+                  onSymbolClick={handleSymbol}
+                  showTextArea={false}
+                  hideInstructions={false}
+                  persistClickedSymbols={false}
+                  title=""
+                />
+              </Box>
             </Box>
 
             {/* Resize handle (bottom-right corner) */}

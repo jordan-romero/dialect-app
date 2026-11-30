@@ -33,6 +33,9 @@ const theme = extendTheme({
       'surface.rail': { default: 'brand.purple', _dark: '#1E1B33' }, // side rail
       'text.primary': { default: 'gray.800', _dark: 'gray.100' },
       'text.muted': { default: 'gray.500', _dark: 'gray.400' },
+      // Body text on an accent.subtle (purple-tinted) note/callout. A fixed
+      // purple.900 is unreadable once accent.subtle goes dark.
+      'text.accent': { default: 'purple.900', _dark: 'purple.100' },
       'border.subtle': { default: 'gray.200', _dark: 'whiteAlpha.300' },
       // Answer slots in the click-to-place exercises. These sit inside a Paper,
       // which sets color="text.primary" — so a hardcoded white slot inherits

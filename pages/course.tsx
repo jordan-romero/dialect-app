@@ -247,7 +247,7 @@ const CoursePage = ({ phases, stats }: Props) => (
               >
                 {capitalize(inWords(stats.phases))} phases of video lessons,
                 exercises and handouts that take you from your first IPA symbol
-                to performing a dialect. Here’s what it looks like inside.
+                to performing with a dialect. Here’s what it looks like inside.
               </Text>
             </motion.div>
             <motion.div variants={fadeUp}>
@@ -363,7 +363,8 @@ const CoursePage = ({ phases, stats }: Props) => (
               />
               <Text color="gray.500" fontSize="sm">
                 Inside the course there are {stats.exercises - 1} more, from an
-                interactive vowel chart to transcribing Hamlet.
+                interactive vowel chart to transcribing Hamlet in a British
+                accent.
               </Text>
             </Stack>
           </Reveal>

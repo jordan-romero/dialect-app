@@ -8,9 +8,10 @@ import {
   SimpleGrid,
   Icon,
   Flex,
+  Link,
   useToast,
 } from '@chakra-ui/react'
-import { MdAutoAwesome, MdPlayArrow } from 'react-icons/md'
+import { MdAutoAwesome, MdOpenInNew, MdPlayArrow } from 'react-icons/md'
 import useQuiz from './utils'
 import { AnswerOption } from './QuizTypes'
 import QuizNavigation from './QuizNavigation'
@@ -19,6 +20,13 @@ import { shuffleArray } from './shuffle'
 import { postQuizAnswers, fetchQuizProgress } from './quizApi'
 import InstructionsBox from './InstructionsBox'
 import { Callout } from './Callout'
+import { useExerciseDraft } from './useExerciseDraft'
+
+/** Picks ({questionId: optionId}) and which part is on screen. */
+interface MultipleChoiceDraft {
+  selected: Record<number, number>
+  part: number
+}
 
 interface MultipleChoiceQuizProps {
   lessonId: number
@@ -67,6 +75,7 @@ const MultipleChoiceQuiz: React.FC<MultipleChoiceQuizProps> = ({
   )
   const [isCompleted, setIsCompleted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [progressLoaded, setProgressLoaded] = useState(false)
   const toast = useToast()
 
   const quizData = useMemo(() => {
@@ -123,24 +132,62 @@ const MultipleChoiceQuiz: React.FC<MultipleChoiceQuizProps> = ({
       try {
         const data = await fetchQuizProgress(multipleChoiceQuiz.id, lessonId)
         if (data) {
-          setIsCompleted(data.isCompleted)
-
           // Restore saved answers
-          if (data.answers.length > 0) {
-            const savedAnswers: Record<number, number> = {}
-            data.answers.forEach((answer) => {
-              savedAnswers[answer.questionId] = parseInt(answer.textAnswer)
-            })
-            setSelectedAnswers(savedAnswers)
-          }
+          const savedAnswers: Record<number, number> = {}
+          data.answers.forEach((answer) => {
+            savedAnswers[answer.questionId] = parseInt(answer.textAnswer)
+          })
+          if (data.answers.length > 0) setSelectedAnswers(savedAnswers)
+
+          // Older attempts could be finished with a wrong pick recorded. Don't
+          // treat those as completed: that would lock the wrong answer in place
+          // and leave the learner no way to correct it.
+          const allSavedCorrect = multipleChoiceQuiz.questions.every(
+            (question) => {
+              const correct = question.answerOptions.find(
+                (option) => option.isCorrect,
+              )
+              return !correct || savedAnswers[question.id] === correct.id
+            },
+          )
+          setIsCompleted(data.isCompleted && allSavedCorrect)
         }
       } catch (error) {
         console.error('Error loading quiz progress:', error)
+      } finally {
+        setProgressLoaded(true)
       }
     }
 
     loadProgress()
   }, [multipleChoiceQuiz, lessonId])
+
+  // Keep unfinished picks on this device until Finish. Keyed by question and
+  // option id, so the shuffled option order doesn't matter.
+  useExerciseDraft<MultipleChoiceDraft>({
+    lessonId,
+    quizId: multipleChoiceQuiz?.id,
+    ready: progressLoaded,
+    isCompleted,
+    value: { selected: selectedAnswers, part: currentPart },
+    isEmpty: (d) => d.part === 1 && Object.keys(d.selected).length === 0,
+    parse: (raw) => {
+      const d = raw as Partial<MultipleChoiceDraft> | null
+      if (!multipleChoiceQuiz || !d || typeof d.selected !== 'object')
+        return null
+      const selected: Record<number, number> = {}
+      for (const question of multipleChoiceQuiz.questions) {
+        const optionId = (d.selected as Record<string, unknown>)?.[question.id]
+        if (question.answerOptions.some((o) => o.id === optionId))
+          selected[question.id] = optionId as number
+      }
+      return { selected, part: d.part === 2 ? 2 : 1 }
+    },
+    onRestore: (d) => {
+      setSelectedAnswers((prev) => ({ ...prev, ...d.selected }))
+      setCurrentPart(d.part)
+    },
+  })
 
   const handleAnswerSelect = (questionId: number, answerId: number) => {
     // Once completed, answers are locked in place until "Try again".
@@ -260,7 +307,9 @@ const MultipleChoiceQuiz: React.FC<MultipleChoiceQuizProps> = ({
   const isPartComplete = (part: number) => {
     const questions =
       part === 1 ? shuffledPart1Questions : shuffledPart2Questions
-    return questions.every((question) => selectedAnswers[question.id])
+    // Every question in the part must have the *correct* option picked, not
+    // just any option, before the learner can move on or finish.
+    return questions.every((question) => isQuestionCorrect(question.id))
   }
 
   const renderQuestion = (question: any) => (
@@ -357,7 +406,9 @@ const MultipleChoiceQuiz: React.FC<MultipleChoiceQuizProps> = ({
             {selected.audioUrl && (
               <Flex align="center" gap={2}>
                 <Text fontSize="sm" color="text.muted">
-                  Hear your answer:
+                  {isCorrect
+                    ? 'Hear your answer:'
+                    : 'Hear this selection spoken to understand why it’s incorrect.'}
                 </Text>
                 <AudioButton audioUrl={selected.audioUrl} />
               </Flex>
@@ -420,12 +471,26 @@ const MultipleChoiceQuiz: React.FC<MultipleChoiceQuizProps> = ({
                 flexShrink={0}
                 aria-hidden
               />
-              <Text fontFamily="body" fontSize="sm" color="purple.900">
+              <Text fontFamily="body" fontSize="sm" color="text.accent">
                 Note: when doing these exercises you may be tempted to check a
                 dictionary to help you with these answers – we caution you that
                 the dictionary&apos;s transcription may be more broad than what
                 we are teaching you, therefore not as helpful. When in doubt,
-                check the "Expanded Lexical Sets" worksheet from module 2.
+                check the{' '}
+                {/* Opens the Module 2 handout (resource 9) in a new tab via a
+                    freshly signed link, so the exercise keeps its place. */}
+                <Link
+                  href="/api/resource/9"
+                  isExternal
+                  fontWeight="semibold"
+                  color="brand.iris"
+                  textDecoration="underline"
+                  textUnderlineOffset="2px"
+                >
+                  &ldquo;Expanded Lexical Sets&rdquo; worksheet
+                  <Icon as={MdOpenInNew} boxSize={3.5} ml={1} mb="-2px" />
+                </Link>{' '}
+                from module 2.
               </Text>
             </Flex>
           )}
@@ -460,6 +525,7 @@ const MultipleChoiceQuiz: React.FC<MultipleChoiceQuizProps> = ({
           !isPartComplete(hasParts ? currentPart : 2) || isLoading
         }
         isCompleted={isCompleted}
+        disabledReason="Choose the correct answer for every question to continue."
       />
     </Box>
   )

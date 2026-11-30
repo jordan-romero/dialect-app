@@ -99,8 +99,8 @@ const Footer = () => {
               </Link>
             </NextLink>
             <Text fontSize="sm" color="gray.400" lineHeight="1.7">
-              Teaching actors and performers the International Phonetic Alphabet
-              — the systematic method behind authentic dialect work.
+              Teaching a systematic self-study method for acquiring new dialects
+              and accents utilizing the International Phonetic Alphabet.
             </Text>
             <HStack
               as="a"

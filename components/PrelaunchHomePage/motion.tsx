@@ -167,9 +167,9 @@ export const FloatingGlyphs = ({
 // Words and their General American IPA, cycled under the video.
 const TRANSCRIPTIONS = [
   { word: 'accent', ipa: '/ˈæk.sɛnt/' },
-  { word: 'dialect', ipa: '/ˈdaɪ.ə.lɛkt/' },
-  { word: 'theater', ipa: '/ˈθi.ə.tɚ/' },
-  { word: 'voice', ipa: '/vɔɪs/' },
+  { word: 'dialect', ipa: '/ˈdaɪ̆.ə.lɛkt/' },
+  { word: 'theater', ipa: '/ˈθi.əɾɚ/' },
+  { word: 'voice', ipa: '/vɔɪ̆s/' },
   { word: 'actor', ipa: '/ˈæk.tɚ/' },
 ]
 
@@ -259,20 +259,22 @@ export const IpaTicker = () => {
   )
 }
 
+// Each symbol with a keyword it appears in: the lexical set name for vowels,
+// an example word for consonants (which have no lexical sets).
 const SYMBOL_NAMES = [
-  ['ə', 'schwa'],
-  ['θ', 'theta'],
-  ['ð', 'eth'],
-  ['ʃ', 'esh'],
-  ['ŋ', 'eng'],
-  ['æ', 'ash'],
-  ['ʒ', 'ezh'],
-  ['ʊ', 'upsilon'],
-  ['ɑ', 'script a'],
-  ['ɛ', 'epsilon'],
+  ['ə', 'comma'],
+  ['θ', 'theater'],
+  ['ð', 'breathe'],
+  ['ʃ', 'ocean'],
+  ['ŋ', 'tongue'],
+  ['æ', 'trap'],
+  ['ʒ', 'measure'],
+  ['ʊ', 'foot'],
+  ['ɑ', 'lot'],
+  ['ɛ', 'dress'],
 ]
 
-/** Endless band of IPA symbols and their names. */
+/** Endless band of IPA symbols and their keywords. */
 export const GlyphMarquee = () => {
   const reduce = useReducedMotion()
   const row = [...SYMBOL_NAMES, ...SYMBOL_NAMES]

@@ -86,7 +86,66 @@ interface IPAKeyboardProps {
    *  matches the width of the exercise it belongs to; the standalone keyboard
    *  pages keep the fixed default. */
   maxW?: string
+  /** Handle Option/Alt shortcuts even though focus isn't inside the keyboard
+   *  (e.g. Build-a-Word, where the target is a selected blank, not a field). */
+  captureShortcuts?: boolean
 }
+
+type EditableEl = HTMLInputElement | HTMLTextAreaElement
+
+/** Exercise answer fields opt in to the IPA keyboard with `data-ipa-field`.
+ *  Focus stays in the field while the floating keyboard is used, so the
+ *  shortcuts must type into it rather than wait for focus inside the keyboard. */
+const getFocusedIpaField = (): EditableEl | null => {
+  if (typeof document === 'undefined') return null
+  const el = document.activeElement
+  if (
+    (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) &&
+    el.matches('[data-ipa-field]') &&
+    !el.readOnly &&
+    !el.disabled
+  ) {
+    return el
+  }
+  return null
+}
+
+/** Insert at the caret of a controlled field (replacing `replaces` just
+ *  before the caret, for a T9 cycle), so React sees the change. */
+const insertIntoField = (
+  el: EditableEl,
+  symbol: string,
+  replaces: string | null,
+) => {
+  let start = el.selectionStart ?? el.value.length
+  const end = el.selectionEnd ?? el.value.length
+  if (
+    replaces &&
+    start === end &&
+    el.value.slice(start - replaces.length, start) === replaces
+  ) {
+    start -= replaces.length
+  }
+  const next = el.value.slice(0, start) + symbol + el.value.slice(end)
+  const proto =
+    el instanceof HTMLTextAreaElement
+      ? HTMLTextAreaElement.prototype
+      : HTMLInputElement.prototype
+  const setter = Object.getOwnPropertyDescriptor(proto, 'value')?.set
+  if (setter) setter.call(el, next)
+  else el.value = next
+  el.dispatchEvent(new Event('input', { bubbles: true }))
+  const caret = start + symbol.length
+  try {
+    el.setSelectionRange(caret, caret)
+  } catch {
+    /* some input types don't support selection range */
+  }
+}
+
+/** Several keyboards can be mounted at once (a quiz bank plus the floating
+ *  keyboard); only the first to see a key press handles it. */
+const HANDLED_FLAG = '__ipaShortcutHandled'
 
 // Symbol names for tooltips
 const SYMBOL_NAMES: { [key: string]: string } = {
@@ -533,6 +592,7 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
   symbolSize,
   selectedSymbol: controlledSelectedSymbol,
   maxW = '1000px',
+  captureShortcuts = false,
 }) => {
   const STORAGE_KEY = 'ipa-keyboard-text'
   const HISTORY_KEY = 'ipa-keyboard-history'
@@ -696,6 +756,10 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
   const spacing = compact ? 0.5 : 1
   const hideKeyboardShortcuts = false // Always show shortcuts in tooltips
 
+  // Read inside the key handler without re-binding the window listeners.
+  const captureShortcutsRef = useRef(captureShortcuts)
+  captureShortcutsRef.current = captureShortcuts
+
   // IPA shortcut handling — direct Option/Alt diacritic combos first, then
   // T9-style Option/Alt+letter cycling (Option on Mac, Alt on Windows/Linux)
   useEffect(() => {
@@ -716,9 +780,16 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
         return
       }
 
-      if (!isKeyboardFocused()) {
+      if ((event as any)[HANDLED_FLAG]) return
+
+      // Shortcuts used to fire only with focus inside the keyboard itself,
+      // which never happens in the exercises: the floating keyboard keeps
+      // focus in the answer field, and Build-a-Word targets a blank.
+      const field = isKeyboardFocused() ? null : getFocusedIpaField()
+      if (!isKeyboardFocused() && !field && !captureShortcutsRef.current) {
         return
       }
+      ;(event as any)[HANDLED_FLAG] = true
 
       // Chrome focuses its three-dot menu after a bare Alt press. Suppress both
       // halves of that press while an IPA input is focused; Alt remains fully
@@ -737,10 +808,17 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
         setSelectedSymbol(symbol)
         setCurrentSymbol(symbol)
 
-        if (onSymbolPreview) {
+        if (field) {
+          insertIntoField(field, symbol, null)
+        } else if (onSymbolPreview) {
+          // A direct shortcut has no cycle to wait out, so commit it straight
+          // away (previewing alone left it pending and never placed).
           onSymbolPreview(symbol)
+          onSymbolClick?.(symbol)
         } else if (useRichTextEditor && editorRef.current?.insertSymbol) {
           editorRef.current.insertSymbol(symbol, false)
+        } else if (!showTextArea && onSymbolClick) {
+          onSymbolClick(symbol)
         } else {
           setText((prev) => prev + symbol)
         }
@@ -942,7 +1020,9 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
           const withinCycle = timeDiff <= 1000
 
           // Insert immediately and synchronously - this cancels IME composition
-          if (onSymbolPreview) {
+          if (field) {
+            insertIntoField(field, symbol, withinCycle ? previousSymbol : null)
+          } else if (onSymbolPreview) {
             onSymbolPreview(symbol)
           } else if (useRichTextEditor && editorRef.current?.insertSymbol) {
             editorRef.current.insertSymbol(symbol, withinCycle)
@@ -974,7 +1054,8 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
               setSelectedSymbol(null)
             }, 50)
 
-            if (onSymbolClick && symbol) {
+            // Already typed into the field as the cycle went.
+            if (onSymbolClick && symbol && !field) {
               onSymbolClick(symbol)
               if (!onSymbolPreview && !useRichTextEditor) {
                 setText('')
@@ -1014,7 +1095,26 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
     onSymbolClick,
     onSymbolPreview,
     persistClickedSymbols,
+    showTextArea,
   ])
+
+  // macOS: drop the stray ¨ ´ etc. a dead key can still type into an exercise
+  // field after an Option+letter shortcut was handled above.
+  useEffect(() => {
+    const onBeforeInput = (e: Event) => {
+      const t = e.target as HTMLElement | null
+      if (!t?.matches?.('[data-ipa-field]')) return
+      const ie = e as InputEvent
+      if (
+        shouldSuppressMacOptionDeadKeyBeforeInput(ie.inputType, ie.data ?? null)
+      ) {
+        e.preventDefault()
+      }
+    }
+    document.addEventListener('beforeinput', onBeforeInput, true)
+    return () =>
+      document.removeEventListener('beforeinput', onBeforeInput, true)
+  }, [])
 
   // macOS: block ¨ ´ etc. on plain textarea when Option+letter IPA fires (same as rich editor)
   useEffect(() => {
@@ -1201,12 +1301,12 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
                   </Text>
                   <VStack align="stretch" spacing={0.5}>
                     <Text>
-                      Shift+{mod}+O — voiceless ( ̥ ), Shift+{mod}+OO — voiceless
+                      Shift+{mod}+o — voiceless ( ̥ ), Shift+{mod}+oo — voiceless
                       above ( ̊ )
                     </Text>
                     <Text>
-                      Shift+{mod}+D — dental ( ̪ ), Shift+{mod}+S — nasalized ( ̃
-                      ), Shift+{mod}+H — aspirated ( ʰ )
+                      Shift+{mod}+d — dental ( ̪ ), Shift+{mod}+s — nasalized ( ̃
+                      ), Shift+{mod}+h — aspirated ( ʰ )
                     </Text>
                     <Text mt={1} fontStyle="italic" color="text.muted">
                       Every diacritic has a Shift+{mod} shortcut — hover it to
@@ -1224,7 +1324,7 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
                       +... — half-long ( ˑ )
                     </Text>
                     <Text>
-                      {mod}+F — linking ( ‿ ), {mod}+FF — tie bar ( ͡ )
+                      {mod}+f — linking ( ‿ ), {mod}+ff — tie bar ( ͡ )
                     </Text>
                     <Text>
                       {mod}+1 — minor group ( | ), {mod}+11 — major group ( ‖ )
@@ -1259,7 +1359,7 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
                   </Text>
                   <Text>
                     Type them one piece at a time — the tooltip lists the keys
-                    in order, e.g. eɪ̆ is E, {mod}+I, {mod}+.. (pause between
+                    in order, e.g. eɪ̆ is e, {mod}+i, {mod}+.. (pause between
                     repeated presses of the same key).
                   </Text>
                   <Text mt={1} fontStyle="italic" color="text.muted">

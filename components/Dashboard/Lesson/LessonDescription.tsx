@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   Box,
   Flex,
@@ -9,8 +9,15 @@ import {
   VStack,
   Spacer,
   Skeleton,
+  Tooltip,
 } from '@chakra-ui/react'
-import { FiPlayCircle, FiFileText, FiEdit3 } from 'react-icons/fi'
+import {
+  FiPlayCircle,
+  FiFileText,
+  FiEdit3,
+  FiLock,
+  FiChevronRight,
+} from 'react-icons/fi'
 import { IconType } from 'react-icons'
 import { Lesson } from '../Course/courseTypes'
 import { buildLessonOutline, OutlineItem } from './lessonOutline'
@@ -18,6 +25,34 @@ import { lessonIllustration } from './lessonIllustration'
 
 type LessonDescriptionProps = {
   lesson: Lesson
+  /** Finished before: every item opens its step. Otherwise only the video
+   *  does (it's always the next step), and the rest show a lock. */
+  isLessonComplete?: boolean
+  onOpenStep?: (stepIndex: number) => void
+}
+
+/** Length of the lesson video, read from its metadata, e.g. "12 min". */
+const useVideoLength = (url?: string | null): string | null => {
+  const [length, setLength] = useState<string | null>(null)
+  useEffect(() => {
+    setLength(null)
+    if (!url || typeof document === 'undefined') return
+    const video = document.createElement('video')
+    video.preload = 'metadata'
+    const onLoaded = () => {
+      const secs = video.duration
+      if (!Number.isFinite(secs) || secs <= 0) return
+      setLength(secs < 60 ? '1 min' : `${Math.round(secs / 60)} min`)
+    }
+    video.addEventListener('loadedmetadata', onLoaded)
+    video.src = url
+    return () => {
+      video.removeEventListener('loadedmetadata', onLoaded)
+      video.removeAttribute('src')
+      video.load()
+    }
+  }, [url])
+  return length
 }
 
 const STEP_META: Record<
@@ -39,8 +74,13 @@ const STEP_META: Record<
   quiz: { icon: FiEdit3, bg: 'green.50', fg: 'green.500', label: 'Exercise' },
 }
 
-const LessonDescription = ({ lesson }: LessonDescriptionProps) => {
+const LessonDescription = ({
+  lesson,
+  isLessonComplete = false,
+  onOpenStep,
+}: LessonDescriptionProps) => {
   const outline = buildLessonOutline(lesson)
+  const videoLength = useVideoLength(lesson.videoUrl)
 
   return (
     <Flex
@@ -80,9 +120,24 @@ const LessonDescription = ({ lesson }: LessonDescriptionProps) => {
             <VStack align="stretch" spacing={2}>
               {outline.map((item, index) => {
                 const meta = STEP_META[item.type]
-                return (
+                // The video is always the next step, so it's always open.
+                // Everything else unlocks once the lesson is finished.
+                const open =
+                  !!onOpenStep && (item.type === 'video' || isLessonComplete)
+                const kind =
+                  item.type === 'video' && videoLength
+                    ? `${meta.label} · ${videoLength}`
+                    : meta.label
+                const row = (
                   <Flex
-                    key={`${index}-${item.label}`}
+                    as={open ? 'button' : 'div'}
+                    {...(open ? { type: 'button' } : {})}
+                    onClick={
+                      open ? () => onOpenStep?.(item.stepIndex) : undefined
+                    }
+                    aria-label={open ? `Open ${item.label}` : undefined}
+                    w="100%"
+                    textAlign="left"
                     align="center"
                     gap={3}
                     p={3}
@@ -90,8 +145,23 @@ const LessonDescription = ({ lesson }: LessonDescriptionProps) => {
                     bg="surface.subtle"
                     border="1px solid"
                     borderColor="border.subtle"
-                    transition="transform 0.12s ease, box-shadow 0.12s ease"
-                    _hover={{ transform: 'translateX(2px)', boxShadow: 'sm' }}
+                    cursor={open ? 'pointer' : 'default'}
+                    opacity={open ? 1 : 0.7}
+                    transition="transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease"
+                    _hover={
+                      open
+                        ? {
+                            transform: 'translateX(2px)',
+                            boxShadow: 'sm',
+                            borderColor: 'purple.300',
+                          }
+                        : undefined
+                    }
+                    _focusVisible={{
+                      outline: '2px solid',
+                      outlineColor: 'brand.purple',
+                      outlineOffset: '2px',
+                    }}
                   >
                     <Flex
                       align="center"
@@ -118,9 +188,28 @@ const LessonDescription = ({ lesson }: LessonDescriptionProps) => {
                       flexShrink={0}
                       display={{ base: 'none', sm: 'block' }}
                     >
-                      {meta.label}
+                      {kind}
                     </Text>
+                    <Icon
+                      as={open ? FiChevronRight : FiLock}
+                      boxSize={4}
+                      color={open ? 'brand.iris' : 'gray.400'}
+                      flexShrink={0}
+                      aria-label={open ? undefined : 'Locked'}
+                    />
                   </Flex>
+                )
+                return open ? (
+                  <Box key={`${index}-${item.label}`}>{row}</Box>
+                ) : (
+                  <Tooltip
+                    key={`${index}-${item.label}`}
+                    label="Unlocks as you work through the lesson"
+                    hasArrow
+                    openDelay={300}
+                  >
+                    {row}
+                  </Tooltip>
                 )
               })}
             </VStack>
