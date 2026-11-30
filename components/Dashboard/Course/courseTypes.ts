@@ -29,6 +29,8 @@ export type Quiz = {
   quizType: string
   /** Optional per-quiz instruction text; overrides the component default. */
   instructions?: string | null
+  /** Some question or answer plays audio (set by /api/courses). */
+  hasAudio?: boolean
   questions: Question[]
   answerOptions: AnswerOption[]
   order: number

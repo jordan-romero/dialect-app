@@ -1,6 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Badge, Box, Button, HStack, Text, useToast } from '@chakra-ui/react'
+import {
+  Badge,
+  Box,
+  Button,
+  HStack,
+  Text,
+  Tooltip,
+  useToast,
+} from '@chakra-ui/react'
 import { MdMic, MdStop } from 'react-icons/md'
+import {
+  useMicPermission,
+  isPermissionError,
+  MIC_BLOCKED_TEXT,
+} from './useMicPermission'
+import { useUnsavedWork } from './useExerciseDraft'
 
 // Record-yourself control with playback: the learner records, listens back,
 // and can re-record. Recordings stay in the browser (object URLs) — they are
@@ -26,6 +40,9 @@ const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
   const chunksRef = useRef<BlobPart[]>([])
   const urlRef = useRef<string | null>(null)
   const toast = useToast()
+  const mic = useMicPermission()
+  // Recordings are never kept, so one on screen is work a reload would lose.
+  useUnsavedWork(!isDisabled && (isRecording || !!url))
 
   // Stop the mic and free the blob when the control goes away.
   useEffect(
@@ -60,6 +77,11 @@ const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
       setIsRecording(true)
     } catch (e) {
       console.error('Microphone error:', e)
+      if (isPermissionError(e)) {
+        // The disabled button's tooltip explains it from here on.
+        mic.markDenied()
+        return
+      }
       toast({
         title: 'Microphone unavailable',
         description:
@@ -88,14 +110,22 @@ const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
     <Box width="100%">
       <HStack spacing={3} flexWrap="wrap">
         {!isRecording ? (
-          <Button
-            leftIcon={<MdMic />}
-            onClick={start}
-            colorScheme="red"
-            variant="outline"
+          <Tooltip
+            label={MIC_BLOCKED_TEXT}
+            isDisabled={!mic.isBlocked}
+            shouldWrapChildren
+            hasArrow
           >
-            {url ? 'Record again' : 'Record yourself'}
-          </Button>
+            <Button
+              leftIcon={<MdMic />}
+              onClick={start}
+              colorScheme="red"
+              variant="outline"
+              isDisabled={mic.isBlocked}
+            >
+              {url ? 'Record again' : 'Record yourself'}
+            </Button>
+          </Tooltip>
         ) : (
           <Button leftIcon={<MdStop />} onClick={stop} colorScheme="red">
             Stop recording

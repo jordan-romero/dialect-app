@@ -3,7 +3,7 @@ export const personas = [
   'Language Enthusiasts',
   'Voiceover Artists',
   'Directors',
-  'Secondary Education Teachers',
+  'Theater Teachers',
   'Dramaturgs',
   'Dialect and Accent Coaches',
   'Singers',
@@ -13,7 +13,7 @@ export const personas = [
 
 export const personasMobile = [
   'Stage, Film & Television Actors',
-  'Secondary Education Teachers',
+  'Theater Teachers',
   'Dialect and Accent Coaches',
   'ESL Speakers Seeking Accent Modification',
   'Language Enthusiasts',

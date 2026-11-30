@@ -1,11 +1,19 @@
 // Library data: every resource grouped by phase -> lesson. A phase unlocks the
 // same way its lessons do (the previous phase must be complete); paid-gated
-// lessons stay locked without access. URLs are presigned only when accessible.
+// lessons stay locked without access; and within a phase a lesson's handouts
+// stay locked until the learner reaches that lesson (every earlier lesson in
+// the phase complete), the same rule the course sidebar uses. URLs are
+// presigned only when accessible.
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { PrismaClient } from '@prisma/client'
 import { getSession } from '@auth0/nextjs-auth0'
 import { signDeep } from '../../lib/s3'
-import { hasPaidAccess, getUnlockedCourseIds } from '../../lib/access'
+import {
+  hasPaidAccess,
+  getUnlockedCourseIds,
+  getCompletedLessonIds,
+  reachedLessonIds,
+} from '../../lib/access'
 
 const prisma = new PrismaClient()
 
@@ -35,21 +43,27 @@ export default async function handler(
       orderBy: { id: 'asc' },
     })
 
-    const email = session.user.email
     const paid = await hasPaidAccess(prisma, session.user)
     const unlocked = await getUnlockedCourseIds(prisma, session.user)
+    const completed = await getCompletedLessonIds(prisma, session.user)
 
     const phases = courses.map((c: any) => {
       const phaseUnlocked = unlocked.has(c.id)
+      // Computed over the phase's full lesson list (before the filter below
+      // drops lessons without resources) so it matches the sidebar's order.
+      const reached = reachedLessonIds(c.lessons || [], completed)
       const lessons = (c.lessons || [])
         .filter((l: any) => (l.resources || []).length > 0)
         .map((l: any) => {
           const paidLocked = !paid && l.isGatedLesson
-          const locked = !phaseUnlocked || paidLocked
+          const notReached = !reached.has(l.id)
+          const locked = !phaseUnlocked || paidLocked || notReached
           const lockReason = !phaseUnlocked
             ? 'phase'
             : paidLocked
             ? 'paid'
+            : notReached
+            ? 'progress'
             : null
           return {
             id: l.id,

@@ -83,6 +83,11 @@ const CENTRAL_RHOTIC: Vowel[] = [
   { symbol: 'ɝ', x: CENTRE.openMid - 1, y: ROWS.openMid },
 ]
 
+/** Every position on the plain (non-rhotic) chart, by its own symbol. */
+export const CHART_POSITIONS: string[] = [...SHARED, ...CENTRAL_PLAIN].map(
+  (v) => v.symbol,
+)
+
 export const vowelsFor = (rhotic: boolean): string[] =>
   [...SHARED, ...(rhotic ? CENTRAL_RHOTIC : CENTRAL_PLAIN)].map((v) => v.symbol)
 
@@ -111,6 +116,12 @@ interface VowelChartProps {
   /** Symbols to show as already used. */
   usedSymbols?: string[]
   disabled?: boolean
+  /** Build mode: the chart starts empty and each position shows what the
+   *  learner placed there (keyed by the position's own symbol). Clicking a
+   *  position calls onSymbolClick with that position's symbol. */
+  placed?: Record<string, string | null | undefined>
+  /** A position to flash red briefly (a wrong placement). */
+  flash?: string | null
 }
 
 const VowelChart: React.FC<VowelChartProps> = ({
@@ -119,7 +130,10 @@ const VowelChart: React.FC<VowelChartProps> = ({
   audioFor,
   usedSymbols = [],
   disabled = false,
+  placed,
+  flash,
 }) => {
+  const building = !!placed
   const vowels = [...SHARED, ...(rhotic ? CENTRAL_RHOTIC : CENTRAL_PLAIN)]
 
   const play = (symbol: string) => {
@@ -281,7 +295,12 @@ const VowelChart: React.FC<VowelChartProps> = ({
 
           {vowels.map((v) => {
             const used = usedSymbols.includes(v.symbol)
-            const hasAudio = !!audioFor?.(v.symbol)
+            const hasAudio = !building && !!audioFor?.(v.symbol)
+            const shown = building ? placed?.[v.symbol] ?? '' : v.symbol
+            const right = building && !!shown && shown === v.symbol
+            const wrong =
+              building &&
+              ((!!shown && shown !== v.symbol) || flash === v.symbol)
             return (
               <Tooltip
                 key={v.symbol}
@@ -305,7 +324,15 @@ const VowelChart: React.FC<VowelChartProps> = ({
                   fontSize={{ base: 'lg', md: 'xl' }}
                   variant="outline"
                   // Picked vowels show in blue, matching the slots they fill.
-                  bg={used ? 'blue.50' : 'white'}
+                  bg={
+                    right
+                      ? 'green.100'
+                      : wrong
+                      ? 'red.100'
+                      : used
+                      ? 'blue.50'
+                      : 'white'
+                  }
                   boxShadow="0 1px 2px rgba(95, 83, 207, 0.15)"
                   transition="transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, color 0.15s ease"
                   _hover={
@@ -322,14 +349,34 @@ const VowelChart: React.FC<VowelChartProps> = ({
                   // both modes, so the symbol colour is pinned rather than
                   // inherited.
                   color="gray.800"
-                  borderColor={used ? 'blue.400' : '#DDD8F7'}
-                  borderWidth={used ? 2 : 1}
+                  borderColor={
+                    right
+                      ? 'green.500'
+                      : wrong
+                      ? 'red.400'
+                      : building
+                      ? '#B9B1EE'
+                      : used
+                      ? 'blue.400'
+                      : '#DDD8F7'
+                  }
+                  borderWidth={used || right || wrong ? 2 : 1}
+                  // An empty slot is dashed, like the builder's boxes.
+                  borderStyle={building && !shown ? 'dashed' : 'solid'}
                   isDisabled={disabled}
                   onClick={() => onSymbolClick?.(v.symbol)}
                   onDoubleClick={() => play(v.symbol)}
-                  aria-label={v.symbol}
+                  aria-label={
+                    building
+                      ? shown
+                        ? `Position holding ${shown}${
+                            right ? ', correct' : ', incorrect'
+                          }`
+                        : 'Empty position'
+                      : v.symbol
+                  }
                 >
-                  {v.symbol}
+                  {shown}
                 </Button>
               </Tooltip>
             )
@@ -338,7 +385,9 @@ const VowelChart: React.FC<VowelChartProps> = ({
       </Box>
 
       <Text fontSize="xs" color="gray.500" mt={2} textAlign="right">
-        Where symbols appear in pairs, the one to the right is rounded.
+        {building
+          ? 'Where two positions sit side by side, the one to the right is the rounded vowel.'
+          : 'Where symbols appear in pairs, the one to the right is rounded.'}
       </Text>
     </Box>
   )

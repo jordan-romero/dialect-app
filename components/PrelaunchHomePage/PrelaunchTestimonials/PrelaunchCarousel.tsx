@@ -18,7 +18,12 @@ import {
 } from '@chakra-ui/react'
 import { ChevronLeftIcon, ChevronRightIcon } from '@chakra-ui/icons'
 import { FaPause, FaPlay, FaQuoteLeft } from 'react-icons/fa'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+} from 'framer-motion'
 import { EASE } from '../motion'
 
 interface Card {
@@ -53,6 +58,10 @@ const CardCarousel: React.FC<CardCarouselProps> = ({ cards }) => {
   const [truncated, setTruncated] = useState(false)
   const castRef = useRef<HTMLDivElement>(null)
   const quoteRef = useRef<HTMLParagraphElement>(null)
+  // Hold the first quote until the visitor scrolls down to the carousel.
+  const rootRef = useRef<HTMLDivElement>(null)
+  const seen = useInView(rootRef, { once: true, amount: 0.4 })
+  const held = paused || expanded || !seen
 
   const go = useCallback(
     (next: number) => {
@@ -62,13 +71,13 @@ const CardCarousel: React.FC<CardCarouselProps> = ({ cards }) => {
     [cards.length],
   )
 
-  // Auto-advance unless paused, reading the full story, or the visitor
-  // prefers reduced motion.
+  // Auto-advance once it's on screen, unless paused, reading the full story,
+  // or the visitor prefers reduced motion.
   useEffect(() => {
-    if (paused || reduce || expanded) return
+    if (held || reduce) return
     const id = setTimeout(() => go(index + 1), readMs(cards[index].testimonial))
     return () => clearTimeout(id)
-  }, [index, paused, reduce, expanded, go, cards])
+  }, [index, held, reduce, go, cards])
 
   // Keep the active headshot in view inside the cast row.
   useEffect(() => {
@@ -96,6 +105,7 @@ const CardCarousel: React.FC<CardCarouselProps> = ({ cards }) => {
 
   return (
     <Box
+      ref={rootRef}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') go(index + 1)
         if (e.key === 'ArrowLeft') go(index - 1)
@@ -349,7 +359,7 @@ const CardCarousel: React.FC<CardCarouselProps> = ({ cards }) => {
                         strokeWidth="2.5"
                       />
                       <motion.circle
-                        key={`${c.id}-${paused || expanded}`}
+                        key={`${c.id}-${held}`}
                         cx="30"
                         cy="30"
                         r="27"
@@ -359,15 +369,12 @@ const CardCarousel: React.FC<CardCarouselProps> = ({ cards }) => {
                         strokeLinecap="round"
                         strokeDasharray={RING}
                         initial={{
-                          strokeDashoffset:
-                            reduce || paused || expanded ? 0 : RING,
+                          strokeDashoffset: reduce || held ? 0 : RING,
                         }}
                         animate={{ strokeDashoffset: 0 }}
                         transition={{
                           duration:
-                            reduce || paused || expanded
-                              ? 0
-                              : readMs(c.testimonial) / 1000,
+                            reduce || held ? 0 : readMs(c.testimonial) / 1000,
                           ease: 'linear',
                         }}
                       />

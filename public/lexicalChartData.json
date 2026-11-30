@@ -905,5 +905,30 @@
     "ʒ",
     "w",
     "ç"
-  ]
+  ],
+  "preplacedSymbols": [
+    "p",
+    "b",
+    "t",
+    "d",
+    "k",
+    "g",
+    "s",
+    "z",
+    "f",
+    "v",
+    "m",
+    "n",
+    "h",
+    "l",
+    "w"
+  ],
+  "linkedSymbols": {
+    "ɑ": [
+      "ɒ"
+    ]
+  },
+  "rowNotes": {
+    "thought": "[ɒ] is the rounded version of [ɑ], used for THOUGHT in General American. It fills in when you place [ɑ]."
+  }
 }

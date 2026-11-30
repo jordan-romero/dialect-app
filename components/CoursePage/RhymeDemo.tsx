@@ -12,11 +12,12 @@ const LEFT: Word[] = [
   { word: 'Plough', ipa: '/plaʊ/', pair: 'Bough' },
   { word: 'Dough', ipa: '/doʊ/', pair: 'Though' },
 ]
+// Shuffled so no pair sits on the same row.
 const RIGHT: Word[] = [
+  { word: 'Though', ipa: '/ðoʊ/' },
+  { word: 'Bough', ipa: '/baʊ/' },
   { word: 'Rough', ipa: '/ɹʌf/' },
   { word: 'Cough', ipa: '/kɑf/' },
-  { word: 'Bough', ipa: '/baʊ/' },
-  { word: 'Though', ipa: '/ðoʊ/' },
 ]
 const PAIRS = LEFT.filter((w) => w.pair).length
 
@@ -215,8 +216,9 @@ const RhymeDemo = () => {
               <Box as="span" fontStyle="italic">
                 -ough
               </Box>
-              , five different sounds. The IPA writes each one the same way
-              every time, which is why actors learn it.
+              , five different sounds. The IPA distinguishes the actual
+              pronunciation from the English spelling, which is why actors learn
+              it.
             </Text>
             <Button
               mt={3}

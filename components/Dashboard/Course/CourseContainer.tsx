@@ -29,6 +29,14 @@ const CourseContainer = () => {
   const [lessonProgress, setLessonProgress] = useState<{
     [key: number]: number
   }>({})
+  // A completed lesson reopened from the lesson list starts at its first step
+  // (a review), not at the saved step — which, for a finished lesson, is the
+  // "Lesson complete" slide. Holds that lesson's id.
+  const [reviewFromStartId, setReviewFromStartId] = useState<number | null>(
+    null,
+  )
+  // Bumped per review so reopening the lesson already on screen remounts it.
+  const [reviewCount, setReviewCount] = useState(0)
   const [isLoading, setIsLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
   // Mobile/tablet: the lesson list opens as a drawer instead of a fixed sidebar.
@@ -153,6 +161,9 @@ const CourseContainer = () => {
   }
 
   const handleSelectLesson = (lesson: Lesson) => {
+    const reviewing = (lessonProgress[lesson.id] || 0) >= 100
+    setReviewFromStartId(reviewing ? lesson.id : null)
+    if (reviewing) setReviewCount((n) => n + 1)
     setSelectedLesson(lesson)
     // Set the lesson as in progress when selected, if not already completed
     setLessonProgress((prev) => ({
@@ -267,8 +278,12 @@ const CourseContainer = () => {
             ) : selectedLesson ? (
               <Box height="100%">
                 <LessonContainerV3
-                  key={selectedLesson.id}
+                  key={`${selectedLesson.id}:${reviewCount}`}
                   lesson={selectedLesson}
+                  startAtBeginning={reviewFromStartId === selectedLesson.id}
+                  isLessonComplete={
+                    (lessonProgress[selectedLesson.id] || 0) >= 100
+                  }
                   onLessonComplete={handleLessonComplete}
                 />
               </Box>

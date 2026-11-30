@@ -6,11 +6,15 @@ import QuizSkeleton from './QuizSkeleton'
 import VowelChart from './VowelChart'
 import InstructionsBox from './InstructionsBox'
 import { renderUnderlined } from './UnderlineMarkup'
+import { useExerciseDraft } from './useExerciseDraft'
 
 interface BuildDiphthongsExerciseProps {
   lessonId: number
   quizIndex: number
   onComplete: () => void
+  /** Where the sounds come from. The Vowel Quadrilateral (Module 6) uses the
+   *  same builder with one box per vowel: '/api/vowelQuad'. */
+  dataUrl?: string
 }
 
 type Question = {
@@ -31,6 +35,12 @@ type QuizData = {
   questions: { id: number; text: string }[]
   items: Question[]
   chartAudio: Record<string, string>
+}
+
+/** The sound being built (sounds before it are done) and its boxes. */
+interface BuildDiphthongsDraft {
+  index: number
+  placed: (string | null)[]
 }
 
 /** How long a completed build stays green before the next sound loads. */
@@ -55,6 +65,7 @@ const BuildDiphthongsExercise: React.FC<BuildDiphthongsExerciseProps> = ({
   lessonId,
   quizIndex,
   onComplete,
+  dataUrl = '/api/buildDiphthongs',
 }) => {
   const [data, setData] = useState<QuizData | null>(null)
   const [index, setIndex] = useState(0)
@@ -66,16 +77,52 @@ const BuildDiphthongsExercise: React.FC<BuildDiphthongsExerciseProps> = ({
 
   useEffect(() => {
     let cancelled = false
-    fetch('/api/buildDiphthongs')
+    fetch(dataUrl)
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d) => !cancelled && setData(d))
       .catch((e) => console.error('Error loading build-diphthongs data:', e))
     return () => {
       cancelled = true
     }
-  }, [])
+  }, [dataUrl])
 
   const question = data?.items[index]
+
+  // Keep unfinished progress on this device until Finish. (This exercise
+  // doesn't load server progress, so it's ready once its data is.)
+  useExerciseDraft<BuildDiphthongsDraft>({
+    lessonId,
+    quizId: data?.id,
+    ready: !!data,
+    isCompleted,
+    value: { index, placed },
+    isEmpty: (d) => d.index === 0 && d.placed.every((s) => s === null),
+    parse: (raw) => {
+      const d = raw as Partial<BuildDiphthongsDraft> | null
+      if (!data || !d || !Array.isArray(d.placed)) return null
+      const at = Number(d.index)
+      if (!Number.isInteger(at) || at < 0) return null
+      const index = Math.min(at, data.items.length)
+      const slots = data.items[index]?.parts.length ?? 0
+      return {
+        index,
+        placed: Array.from({ length: slots }, (_, i) =>
+          typeof d.placed?.[i] === 'string' ? (d.placed[i] as string) : null,
+        ),
+      }
+    },
+    onRestore: (d) => {
+      if (!data) return
+      setIndex(d.index)
+      setPlaced(d.placed)
+      const parts = data.items[d.index]?.parts
+      if (parts && d.placed.length && d.placed.every((s) => s !== null)) {
+        setFeedback(
+          d.placed.every((s, i) => s === parts[i]) ? 'correct' : 'wrong',
+        )
+      }
+    },
+  })
 
   // One clip at a time: starting a sound stops whatever is still playing.
   const audioRef = useRef<HTMLAudioElement | null>(null)

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import React, { useState, useEffect, useMemo, useRef } from 'react'
 import { useShuffledBank } from './shuffle'
 import {
   Box,
@@ -15,12 +15,22 @@ import {
   Tr,
   Th,
   Td,
+  Image,
+  Modal,
+  ModalOverlay,
+  ModalContent,
+  ModalHeader,
+  ModalCloseButton,
+  ModalBody,
+  useDisclosure,
 } from '@chakra-ui/react'
+import { MdLightbulbOutline } from 'react-icons/md'
 import QuizNavigation from './QuizNavigation'
 import QuizSkeleton from './QuizSkeleton'
 import InstructionsBox from './InstructionsBox'
 import { BANK_BUTTON, BankHeading } from './bank'
 import InfoTerm from './InfoTerm'
+import { useExerciseDraft } from './useExerciseDraft'
 
 interface Slot {
   id: string
@@ -55,6 +65,9 @@ interface Props {
   quizIndex: number
   onComplete: () => void
   onAllCorrectChange?: (allCorrect: boolean) => void
+  /** The lesson's "GenAm Consonant Placement" chart, shown on request as a
+   *  hint. No button when the lesson doesn't have it. */
+  hintImageUrl?: string
 }
 
 /** The dashed grid rule, applied to every body cell so the lines are continuous. */
@@ -126,7 +139,9 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
   lessonId,
   onComplete,
   onAllCorrectChange,
+  hintImageUrl,
 }) => {
+  const hint = useDisclosure()
   const [data, setData] = useState<ConsonantRectData | null>(null)
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null)
   // The bank is authored in grid order, which telegraphs the answers.
@@ -134,6 +149,9 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
   const [placements, setPlacements] = useState<Record<string, string>>({})
   const [isCompleted, setIsCompleted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [progressLoaded, setProgressLoaded] = useState(false)
+  // Guards the automatic submit below against firing twice.
+  const submittedRef = useRef(false)
 
   useEffect(() => {
     fetch('/consonantRectangleData.json')
@@ -141,6 +159,19 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
       .then((d: ConsonantRectData) => setData(d))
       .catch((e) => console.error('Error loading consonant rectangle:', e))
   }, [])
+
+  // Each bank symbol says its sound when picked (Scott's recordings).
+  const [clips, setClips] = useState<Record<string, string>>({})
+  useEffect(() => {
+    fetch('/api/consonantRectangleAudio')
+      .then((r) => (r.ok ? r.json() : {}))
+      .then((c: Record<string, string>) => setClips(c))
+      .catch((e) => console.error('Error loading consonant audio:', e))
+  }, [])
+  const playSymbol = (sym: string) => {
+    const url = clips[sym]
+    if (url) new Audio(url).play().catch(() => {})
+  }
 
   useEffect(() => {
     if (!data) return
@@ -161,7 +192,31 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
         }
       })
       .catch((e) => console.error('Error loading progress:', e))
+      .finally(() => setProgressLoaded(true))
   }, [data, lessonId])
+
+  // Keep unfinished placements ({slotId: symbol}) on this device.
+  useExerciseDraft<Record<string, string>>({
+    lessonId,
+    quizId: data?.id,
+    ready: progressLoaded,
+    isCompleted,
+    value: placements,
+    isEmpty: (p) => Object.keys(p).length === 0,
+    parse: (raw) => {
+      if (!data || !raw || typeof raw !== 'object') return null
+      const slotIds = new Set(
+        [...data.slots, ...data.specialSlots].map((s) => s.id),
+      )
+      const out: Record<string, string> = {}
+      for (const [slotId, symbol] of Object.entries(raw)) {
+        if (slotIds.has(slotId) && typeof symbol === 'string' && symbol)
+          out[slotId] = symbol
+      }
+      return out
+    },
+    onRestore: (p) => setPlacements(p),
+  })
 
   // index slots by manner+place for grid rendering
   const cellMap = useMemo(() => {
@@ -224,19 +279,59 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
     onComplete()
   }
 
+  // Completes on its own once every cell holds the right symbol; a separate
+  // checkmark click after filling it all in was redundant.
+  useEffect(() => {
+    if (!allCorrect || isCompleted || submittedRef.current) return
+    submittedRef.current = true
+    handleFinish()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allCorrect, isCompleted])
+
   if (!data) return <QuizSkeleton />
 
   return (
     <VStack spacing={5} align="stretch">
       <InstructionsBox>
         Click a symbol from the bank, then click the correct cell of the
-        rectangle to place it (voiceless on the left, voiced on the right).
-        Click a filled cell with nothing selected to clear it. Hover the row and
-        column headers for definitions.
+        rectangle to place it (when cognate pairs occur, the voiceless phoneme
+        goes on the left and the voiced phoneme belongs on the right). Click a
+        filled cell with nothing selected to clear it. Hover the row and column
+        headers for definitions.
       </InstructionsBox>
 
       <Box>
-        <BankHeading kind="symbol" />
+        <BankHeading kind="symbol">
+          {hintImageUrl && (
+            <Button
+              size="sm"
+              variant="brandGhost"
+              leftIcon={<MdLightbulbOutline />}
+              onClick={hint.onOpen}
+            >
+              Hint
+            </Button>
+          )}
+        </BankHeading>
+        {hintImageUrl && (
+          // Only on request: popping it up after a wrong answer was judged
+          // too intrusive in the beta meeting.
+          <Modal isOpen={hint.isOpen} onClose={hint.onClose} size="4xl">
+            <ModalOverlay />
+            <ModalContent>
+              <ModalHeader>Hint: GenAm Consonant Placement</ModalHeader>
+              <ModalCloseButton />
+              <ModalBody pb={6}>
+                <Image
+                  src={hintImageUrl}
+                  alt="Where each General American consonant is made"
+                  w="100%"
+                  borderRadius="md"
+                />
+              </ModalBody>
+            </ModalContent>
+          </Modal>
+        )}
         <Wrap spacing={2}>
           {shuffledBank.map((sym) => {
             const used = Object.values(placements).includes(sym)
@@ -248,7 +343,10 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
                   variant={selectedSymbol === sym ? 'solid' : 'outline'}
                   colorScheme={selectedSymbol === sym ? 'teal' : 'gray'}
                   opacity={used ? 0.4 : 1}
-                  onClick={() => setSelectedSymbol(sym)}
+                  onClick={() => {
+                    setSelectedSymbol(sym)
+                    playSymbol(sym)
+                  }}
                 >
                   {sym}
                 </Button>
@@ -372,6 +470,8 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
         onNext={() => {}}
         onFinish={handleFinish}
         isNextDisabled={!allCorrect || isLoading || isCompleted}
+        isCompleted={isCompleted}
+        disabledReason="Fill every cell correctly to complete"
       />
     </VStack>
   )

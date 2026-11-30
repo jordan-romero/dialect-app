@@ -163,10 +163,10 @@
           "type": "resource"
         },
         {
-          "type": "quiz"
+          "type": "resource"
         },
         {
-          "type": "resource"
+          "type": "quiz"
         },
         {
           "type": "resource"
@@ -806,7 +806,7 @@
       "url": "https://acting-accents.s3.amazonaws.com/5.+Consonants/5C+-+Consonants+of+General+American+English.pdf",
       "courseId": null,
       "lessonId": 6,
-      "order": 1
+      "order": 2
     },
     {
       "id": 13,
@@ -815,7 +815,7 @@
       "url": "https://acting-accents.s3.amazonaws.com/5.+Consonants/5F+-+GenAm+Consonant+Placement.png",
       "courseId": null,
       "lessonId": 6,
-      "order": 2
+      "order": 1
     },
     {
       "id": 14,
@@ -1247,7 +1247,7 @@
       "quizType": "shortAnswer",
       "order": 2,
       "isCompleted": false,
-      "instructions": "Transcribe the following words into the IPA using the provided symbol bank. Click the word to hear it pronounced. Once you’re done, click “reveal answer.”"
+      "instructions": "Transcribe the following words into the IPA using the provided IPA keyboard. Click the word to hear it pronounced. Once you’re done, click “reveal answer.”"
     },
     {
       "id": 26,
@@ -1497,7 +1497,7 @@
     },
     {
       "id": 2,
-      "text": "Select the three words that {do not rhyme} with the word “THOUGHT” in a General American dialect from the words below.",
+      "text": "Select the three words that {do not rhyme} with the word “THOUGHT” in a General American dialect.",
       "questionType": "rhymingCategories",
       "quizId": 1,
       "categories": [
@@ -1507,7 +1507,7 @@
     },
     {
       "id": 3,
-      "text": "Drag the words in the word-bank below beneath their rhyming counterparts. Be careful, some words in the bank do not have a rhyming partner.",
+      "text": "Drag or click the words in the word-bank below to place them beneath their rhyming counterparts. Be careful, some words in the bank do not have a rhyming partner.",
       "questionType": "rhymingCategories",
       "quizId": 1,
       "categories": [
@@ -1518,7 +1518,7 @@
     },
     {
       "id": 4,
-      "text": "Drag the words in the word-bank below beneath their rhyming counterparts.",
+      "text": "Drag or click the words in the word-bank below to place them beneath their rhyming counterparts.",
       "questionType": "rhymingCategories",
       "quizId": 1,
       "categories": [
@@ -1951,7 +1951,7 @@
     },
     {
       "id": 133,
-      "text": "I write with a pen.",
+      "text": "I write with a {pen}.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -1959,7 +1959,7 @@
     },
     {
       "id": 134,
-      "text": "I like to drink milk.",
+      "text": "I like to drink {milk}.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -1967,7 +1967,7 @@
     },
     {
       "id": 135,
-      "text": "I think both choices are good.",
+      "text": "I think {both} choices are good.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -1975,7 +1975,7 @@
     },
     {
       "id": 136,
-      "text": "I forgot my grocery bag.",
+      "text": "I forgot my grocery {bag}.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -1983,7 +1983,7 @@
     },
     {
       "id": 137,
-      "text": "I met with a lawyer regarding my will.",
+      "text": "I met with a {lawyer} regarding my will.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -1991,7 +1991,7 @@
     },
     {
       "id": 138,
-      "text": "Keep calm and carry on.",
+      "text": "Keep {calm} and carry on.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -1999,7 +1999,7 @@
     },
     {
       "id": 139,
-      "text": "I’ve been there before.",
+      "text": "I’ve {been} there before.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -2007,7 +2007,7 @@
     },
     {
       "id": 140,
-      "text": "I had my back against a wall.",
+      "text": "I had my back {against} a wall.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -2015,7 +2015,7 @@
     },
     {
       "id": 141,
-      "text": "I felt sorry for him.",
+      "text": "I felt {sorry} for him.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -2023,7 +2023,7 @@
     },
     {
       "id": 142,
-      "text": "It’s my birthday!",
+      "text": "It’s {my} birthday!",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -2031,7 +2031,7 @@
     },
     {
       "id": 143,
-      "text": "I went to the park today.",
+      "text": "I went to the {park} today.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -2039,7 +2039,7 @@
     },
     {
       "id": 144,
-      "text": "I take my coffee black.",
+      "text": "I take my {coffee} black.",
       "questionType": "multipleChoice",
       "quizId": 23,
       "categories": [],
@@ -2047,7 +2047,7 @@
     },
     {
       "id": 145,
-      "text": "“POP BOTTLE” as in “Hand me that pop bottle.”",
+      "text": "Hand me that {pop bottle}.",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2055,7 +2055,7 @@
     },
     {
       "id": 146,
-      "text": "“SCOTT TOOK” as in “Scott took his time.”",
+      "text": "{Scott took} his time.",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2063,7 +2063,7 @@
     },
     {
       "id": 147,
-      "text": "“HE’S SO” as in “He’s so attractive.”",
+      "text": "{He’s so} attractive.",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2071,7 +2071,7 @@
     },
     {
       "id": 148,
-      "text": "“BUT IF” as in “...but if you mouth it…”",
+      "text": "...{but if} you mouth it…",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2079,7 +2079,7 @@
     },
     {
       "id": 149,
-      "text": "“GOT HER”, as in “I got her number.”",
+      "text": "I {got her} number.",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2087,7 +2087,7 @@
     },
     {
       "id": 150,
-      "text": "“WANT TO”, as in “I want to go out.”",
+      "text": "I {want to} go out.",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2095,7 +2095,7 @@
     },
     {
       "id": 151,
-      "text": "“GOING TO”, as in “I’m going to call them.”",
+      "text": "I’m {going to} call them.",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2103,7 +2103,7 @@
     },
     {
       "id": 152,
-      "text": "“THAT YOU”, as in “I’m glad that you called.”",
+      "text": "I’m glad {that you} called.",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2111,7 +2111,7 @@
     },
     {
       "id": 153,
-      "text": "“WOULD YOU”, as in “Would you hear me out?”",
+      "text": "{Would you} hear me out?",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2119,7 +2119,7 @@
     },
     {
       "id": 154,
-      "text": "“WHAT’RE”, as in “What are you doing?”",
+      "text": "{What are} you doing?",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -2127,7 +2127,7 @@
     },
     {
       "id": 155,
-      "text": "“YOU’RE”, as in “You’re driving me insane!”",
+      "text": "{You’re} driving me insane!",
       "questionType": "multipleChoice",
       "quizId": 24,
       "categories": [],
@@ -14743,16 +14743,6 @@
       "audioUrl": "https://acting-accents.s3.amazonaws.com/14.%20Distinct%20Features%20of%20the%20Dialect/14B.Audio/14B.6.d.mp3",
       "feedback": null,
       "questionId": 424
-    },
-    {
-      "id": 1275,
-      "optionText": "Nought",
-      "isCorrect": false,
-      "questionId": 2,
-      "feedback": null,
-      "rhymeCategory": "thought",
-      "rhymingWordId": null,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Nought.mp3"
     },
     {
       "id": 1276,

@@ -73,10 +73,10 @@ const PrelaunchMain = () => {
           lineHeight="1.7"
           sx={{ textWrap: 'pretty' }}
         >
-          ActingAccents.com teaches actors and performers the International
-          Phonetic Alphabet (IPA) — the systematic method that top dialect
-          coaches agree produces the most authentic performances. No more
-          guesswork, no more mimicry.
+          ActingAccents.com teaches you a systematic self-study method for
+          acquiring new dialects and accents of English utilizing the
+          International Phonetic Alphabet (IPA). No more guesswork, no more
+          mimicry.
         </Text>
       </motion.div>
 

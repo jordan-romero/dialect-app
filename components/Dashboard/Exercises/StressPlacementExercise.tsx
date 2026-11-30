@@ -17,6 +17,7 @@ import { postQuizAnswers, fetchQuizProgress } from './quizApi'
 import Callout from './Callout'
 import InstructionsBox from './InstructionsBox'
 import { BankHeading, WORD_BANK_BUTTON } from './bank'
+import { useExerciseDraft } from './useExerciseDraft'
 
 // Tap-to-place: the learner taps transcriptions from a bank into blanks, in
 // order. Two shapes share it:
@@ -34,6 +35,13 @@ const BLANK = '___'
 const WORD_MARKER = ' — '
 
 type Placement = (number | null)[]
+
+/** Placed option ids per blank, which questions were checked, and position. */
+interface StressPlacementDraft {
+  placements: Record<number, Placement>
+  checked: Record<number, boolean>
+  questionIndex: number
+}
 
 interface StressPlacementProps {
   lessonId: number
@@ -56,6 +64,7 @@ const StressPlacementExercise: React.FC<StressPlacementProps> = ({
   const [checked, setChecked] = useState<Record<number, boolean>>({})
   const [isCompleted, setIsCompleted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [progressLoaded, setProgressLoaded] = useState(false)
   const toast = useToast()
 
   const question = quiz?.questions[questionIndex]
@@ -100,9 +109,54 @@ const StressPlacementExercise: React.FC<StressPlacementProps> = ({
         setChecked((prev) => ({ ...restoredChecked, ...prev }))
       })
       .catch((error) => console.error('Error loading quiz progress:', error))
+      .finally(() => setProgressLoaded(true))
     // Keyed on the id: the quiz object is rebuilt on every quizzes refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [quiz?.id, lessonId])
+
+  // Keep unfinished placements on this device until Finish. Placements hold
+  // option ids per blank, so the shuffled bank doesn't matter.
+  useExerciseDraft<StressPlacementDraft>({
+    lessonId,
+    quizId: quiz?.id,
+    ready: progressLoaded,
+    isCompleted,
+    value: { placements, checked, questionIndex },
+    isEmpty: (d) =>
+      d.questionIndex === 0 &&
+      Object.values(d.placements).every((p) => p.every((id) => id === null)),
+    parse: (raw) => {
+      const d = raw as Partial<StressPlacementDraft> | null
+      if (!quiz || !d || typeof d.placements !== 'object' || !d.placements)
+        return null
+      const placementsOut: Record<number, Placement> = {}
+      const checkedOut: Record<number, boolean> = {}
+      for (const q of quiz.questions) {
+        const optionIds = new Set(q.answerOptions.map((o) => o.id))
+        const p = (d.placements as Record<string, unknown>)[q.id]
+        if (!Array.isArray(p)) continue
+        placementsOut[q.id] = p.map((id) =>
+          typeof id === 'number' && optionIds.has(id) ? id : null,
+        )
+        if ((d.checked as Record<string, unknown> | undefined)?.[q.id] === true)
+          checkedOut[q.id] = true
+      }
+      const index = Number(d.questionIndex)
+      return {
+        placements: placementsOut,
+        checked: checkedOut,
+        questionIndex:
+          Number.isInteger(index) && index >= 0
+            ? Math.min(index, quiz.questions.length - 1)
+            : 0,
+      }
+    },
+    onRestore: (d) => {
+      setPlacements((prev) => ({ ...prev, ...d.placements }))
+      setChecked((prev) => ({ ...prev, ...d.checked }))
+      setQuestionIndex(d.questionIndex)
+    },
+  })
 
   if (!quiz || !question) return <QuizSkeleton />
 

@@ -13,6 +13,7 @@ import QuizSkeleton from './QuizSkeleton'
 import { IPAKeyboard } from '../../Community/IPAKeyboard'
 import InstructionsBox from './InstructionsBox'
 import { BANK_TITLE } from './bank'
+import { useExerciseDraft } from './useExerciseDraft'
 
 interface Word {
   ipa: string
@@ -52,6 +53,14 @@ interface Props {
   quizIndex: number
   onComplete: () => void
   onAllCorrectChange?: (allCorrect: boolean) => void
+}
+
+/** Fixed sentences (by index into the authored items), and where the learner
+ *  is: the sentence on screen and whether its wrong word has been found. */
+interface CorrectionsDraft {
+  completed: number[]
+  index: number
+  part: 1 | 2
 }
 
 /** Matches Build-a-Word: hold on a fixed word before moving on. */
@@ -96,6 +105,45 @@ export const CorrectionsExercise: React.FC<Props> = ({
   useEffect(() => {
     onAllCorrectChange?.(allDone)
   }, [allDone, onAllCorrectChange])
+
+  // Keep unfinished progress on this device until Finish. (This exercise
+  // doesn't load server progress, so it's ready once its data is.)
+  useExerciseDraft<CorrectionsDraft>({
+    lessonId,
+    quizId: data?.id,
+    ready: !!data,
+    isCompleted,
+    value: { completed: Array.from(completed), index, part },
+    isEmpty: (d) => d.completed.length === 0 && d.index === 0 && d.part === 1,
+    parse: (raw) => {
+      const d = raw as Partial<CorrectionsDraft> | null
+      if (!data || !d || !Array.isArray(d.completed)) return null
+      const count = data.items.length
+      const inRange = (n: unknown): n is number =>
+        Number.isInteger(n) && (n as number) >= 0 && (n as number) < count
+      const done = d.completed.filter(inRange)
+      // Resume on the sentence the learner was on unless it's fixed (it
+      // wouldn't advance on its own any more); then the first unfixed one.
+      let at = inRange(d.index) ? d.index : 0
+      if (done.includes(at)) {
+        const next = data.items.findIndex((_, i) => !done.includes(i))
+        at = next === -1 ? count - 1 : next
+      }
+      return {
+        completed: done,
+        index: at,
+        part: !done.includes(at) && d.part === 2 ? 2 : 1,
+      }
+    },
+    onRestore: (d) => {
+      setCompleted(new Set(d.completed))
+      setIndex(d.index)
+      // Every sentence fixed: show the last one solved, ready to Finish.
+      const fixed = d.completed.includes(d.index)
+      setIsFixed(fixed)
+      setPart(fixed ? 2 : d.part)
+    },
+  })
 
   const pickWord = (w: Word, i: number) => {
     if (w.wrong) {
@@ -154,6 +202,31 @@ export const CorrectionsExercise: React.FC<Props> = ({
   if (!item) return <Text>No correction items.</Text>
 
   const wrongWord = item.words.find((w) => w.wrong)
+  const wrongWordIndex = item.words.findIndex((w) => w.wrong)
+
+  // Once the wrong word has been found (part 2), underline its English
+  // counterpart in the sentence. The sentence's words line up one-to-one
+  // with item.words; punctuation stays outside the underline.
+  const renderSentence = () => {
+    const tokens = item.sentence.split(' ')
+    if (part !== 2 || tokens.length !== item.words.length) return item.sentence
+    return tokens.map((token, i) => {
+      const sep = i < tokens.length - 1 ? ' ' : ''
+      if (i !== wrongWordIndex) return token + sep
+      const m = token.match(/^(.*?)([.,!?;:”’"']*)$/)
+      const core = m?.[1] ?? token
+      const trail = m?.[2] ?? ''
+      return (
+        <React.Fragment key={i}>
+          <Text as="u" fontWeight="semibold">
+            {core}
+          </Text>
+          {trail}
+          {sep}
+        </React.Fragment>
+      )
+    })
+  }
 
   const renderSegment = (seg: string, i: number) => {
     const ipaText = (text: string) => (
@@ -170,7 +243,7 @@ export const CorrectionsExercise: React.FC<Props> = ({
     // Symbols that are already right are fixed text, not targets.
     if (i !== item.wrongSegment) {
       return (
-        <Flex key={i} minW="40px" h="64px" align="center" justify="center">
+        <Flex key={i} minW="40px" h="52px" align="center" justify="center">
           {ipaText(seg)}
         </Flex>
       )
@@ -187,8 +260,8 @@ export const CorrectionsExercise: React.FC<Props> = ({
             ? `${miss}, not correct`
             : 'empty'
         }`}
-        minW="64px"
-        h="64px"
+        minW="56px"
+        h="52px"
         px={3}
         align="center"
         justify="center"
@@ -213,7 +286,9 @@ export const CorrectionsExercise: React.FC<Props> = ({
   }
 
   return (
-    <VStack spacing={5} align="stretch">
+    // Tighter spacing in part 2 keeps the whole symbol bank in view on a
+    // laptop screen without scrolling.
+    <VStack spacing={part === 2 ? 3 : 5} align="stretch">
       <Text fontSize="sm" color="text.muted">
         Sentence {index + 1} of {data.items.length}
         {completed.size > 0 && ` · ${completed.size} fixed`}
@@ -231,7 +306,7 @@ export const CorrectionsExercise: React.FC<Props> = ({
       </InstructionsBox>
 
       <Text fontSize="md" fontStyle="italic" color="text.primary">
-        “{item.sentence}”
+        “{renderSentence()}”
       </Text>
 
       {part === 1 ? (
@@ -260,7 +335,7 @@ export const CorrectionsExercise: React.FC<Props> = ({
         </>
       ) : (
         <>
-          <VStack align="center" spacing={2}>
+          <VStack align="center" spacing={0}>
             <Text fontSize="sm" color="text.muted">
               Incorrect word:{' '}
               <Text as="span" fontFamily="ipa" className="ipa-text">

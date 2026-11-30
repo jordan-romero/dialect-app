@@ -7,6 +7,16 @@ import QuizSkeleton from './QuizSkeleton'
 import { IPAKeyboard } from '../../Community/IPAKeyboard'
 import { BANK_TITLE } from './bank'
 import InstructionsBox from './InstructionsBox'
+import { useExerciseDraft } from './useExerciseDraft'
+
+/** Picks ({optionId: symbol}), the shuffled word order (option ids) and how
+ *  far through it the learner is. The order is kept because the deck is
+ *  reshuffled on every visit and the position only means something in it. */
+interface SymbolDraft {
+  answers: Record<string, string>
+  order: string[]
+  index: number
+}
 
 interface SymbolExerciseProps {
   lessonId: number
@@ -18,6 +28,30 @@ interface SymbolExerciseProps {
  *  Short enough to read as a flash rather than a wait — the previous three
  *  seconds made a 56-word exercise feel like it had stalled. */
 const FLASH_MS = 550
+
+/** Bank order for the diphthong & triphthong exercise (Module 7): diphthongs
+ *  first, aʊ̆ right after aɪ̆, then triphthongs led by aɪ̆ə̆. Exact strings as
+ *  authored in seed-data (combining breve U+0306). */
+const DIPHTHONG_BANK_ORDER = [
+  'aɪ̆',
+  'aʊ̆',
+  'eɪ̆',
+  'ɔɪ̆',
+  'ɪ̆u',
+  'oʊ̆',
+  'ɑɚ̆',
+  'ɛɚ̆',
+  'ɪɚ̆',
+  'ɔɚ̆',
+  'ʊɚ̆',
+  'aɪ̆ə̆',
+  'aɪ̆ɚ̆',
+  'aʊ̆ɚ̆',
+  'ɔɪ̆ɚ̆',
+  'ɪ̆ʊɚ̆',
+  'ɛɪ̆ɚ̆',
+  'oʊ̆ɚ̆',
+]
 
 const SymbolExercise: React.FC<SymbolExerciseProps> = ({
   lessonId,
@@ -132,7 +166,19 @@ const SymbolExercise: React.FC<SymbolExerciseProps> = ({
   const getSymbolBank = () => {
     if (!quizData?.questions) return []
     // Get unique IPA symbols from questions
-    return Array.from(new Set(quizData.questions.map((q) => q.text)))
+    const symbols = Array.from(new Set(quizData.questions.map((q) => q.text)))
+    // The diphthong/triphthong bank follows the course's teaching order rather
+    // than question-id order (late additions such as aʊ̆ would land last).
+    // Consonant and vowel banks contain none of these, so they keep id order.
+    if (!symbols.some((sym) => DIPHTHONG_BANK_ORDER.includes(sym))) {
+      return symbols
+    }
+    const rank = (sym: string) => {
+      const i = DIPHTHONG_BANK_ORDER.indexOf(sym)
+      return i === -1 ? DIPHTHONG_BANK_ORDER.length : i
+    }
+    // Array.prototype.sort is stable, so unlisted symbols keep id order.
+    return [...symbols].sort((a, b) => rank(a) - rank(b))
   }
 
   /**
@@ -160,6 +206,62 @@ const SymbolExercise: React.FC<SymbolExerciseProps> = ({
       setFeedback('wrong')
     }
   }
+
+  // Keep unfinished progress on this device until Finish.
+  useExerciseDraft<SymbolDraft>({
+    lessonId,
+    quizId: quizData?.id,
+    ready: progressLoaded && shuffledAnswerOptions.length > 0,
+    isCompleted,
+    value: {
+      answers,
+      order: shuffledAnswerOptions.map((o) => String(o.id)),
+      index: currentWordIndex,
+    },
+    isEmpty: (d) => d.index === 0 && Object.keys(d.answers).length === 0,
+    parse: (raw) => {
+      const d = raw as Partial<SymbolDraft> | null
+      if (!d || !Array.isArray(d.order) || typeof d.answers !== 'object')
+        return null
+      // Only resume in the saved order if it's exactly this quiz's words.
+      const ids = shuffledAnswerOptions.map((o) => String(o.id))
+      const saved = d.order.map(String)
+      if (
+        saved.length !== ids.length ||
+        new Set(saved).size !== ids.length ||
+        !saved.every((id) => ids.includes(id))
+      )
+        return null
+      const answersOut: Record<string, string> = {}
+      for (const id of ids) {
+        const symbol = (d.answers as Record<string, unknown>)?.[id]
+        if (typeof symbol === 'string') answersOut[id] = symbol
+      }
+      const index = Number(d.index)
+      return {
+        answers: answersOut,
+        order: saved,
+        index:
+          Number.isInteger(index) && index >= 0
+            ? Math.min(index, ids.length)
+            : 0,
+      }
+    },
+    onRestore: (d) => {
+      const byId = new Map(shuffledAnswerOptions.map((o) => [String(o.id), o]))
+      const deck = d.order.map((id) => byId.get(id))
+      // A word answered right just before leaving (mid-flash) counts as done.
+      let index = d.index
+      while (
+        index < deck.length &&
+        d.answers[d.order[index]] === deck[index]?.correctSymbol
+      )
+        index++
+      setShuffledAnswerOptions(deck)
+      setAnswers(d.answers)
+      setCurrentWordIndex(index)
+    },
+  })
 
   // Don't let a pending advance fire after unmount / "Try again".
   useEffect(() => {

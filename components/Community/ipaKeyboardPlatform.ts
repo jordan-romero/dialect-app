@@ -7,15 +7,16 @@ export const isApplePlatform = (): boolean =>
 export const ipaModifierLabel = (): string =>
   isApplePlatform() ? 'Option' : 'Alt'
 
-/** e.g. "Option+A" on Mac, "Alt+A" elsewhere */
+// Shortcut letters are shown lowercase: a capital (Option+A) reads as if
+// Shift were part of the shortcut, and Shift is only for the diacritics.
+
+/** e.g. "Option+a" on Mac, "Alt+a" elsewhere */
 export const ipaShortcutKey = (letter: string): string =>
-  `${ipaModifierLabel()}+${
-    letter.length === 1 ? letter.toUpperCase() : letter
-  }`
+  `${ipaModifierLabel()}+${letter.length === 1 ? letter.toLowerCase() : letter}`
 
 /**
  * T9 cycle shortcut shown as the repeated key, e.g. the 1st/2nd/3rd symbol in
- * group "A" → "Option+A" / "Option+AA" / "Option+AAA" (Alt on Windows).
+ * group "A" → "Option+a" / "Option+aa" / "Option+aaa" (Alt on Windows).
  * Multi-character group labels (e.g. "Diacritics") can't be repeated
  * meaningfully, so those fall back to a count.
  */
@@ -27,7 +28,7 @@ export const ipaShortcutKeyRepeated = (
   const key = letter.toLowerCase()
   const n = Math.max(1, count)
   if (key.length !== 1) return `${mod}+${letter}${n > 1 ? ` (${n}×)` : ''}`
-  return `${mod}+${key.toUpperCase().repeat(n)}`
+  return `${mod}+${key.repeat(n)}`
 }
 
 /**

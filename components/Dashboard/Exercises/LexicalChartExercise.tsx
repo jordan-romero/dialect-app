@@ -10,13 +10,13 @@ import {
   Flex,
   Badge,
   Tooltip,
+  Button,
 } from '@chakra-ui/react'
 import QuizNavigation from './QuizNavigation'
 import QuizSkeleton from './QuizSkeleton'
 import { postQuizAnswers, fetchQuizProgress } from './quizApi'
-import { IPAKeyboard } from '../../Community/IPAKeyboard'
 import InstructionsBox from './InstructionsBox'
-import { BANK_TITLE } from './bank'
+import { useExerciseDraft } from './useExerciseDraft'
 
 interface LexicalItem {
   id: string
@@ -44,6 +44,15 @@ interface LexicalChartData {
   }>
   lexicalItems: LexicalItem[]
   availableSymbols: string[]
+  /** "Gimmes": symbols written with the same letter as their word (p, b, m…),
+   *  placed for the learner up front to shorten the exercise. */
+  preplacedSymbols?: string[]
+  /** Symbols filled in along with another one. The learner hasn't met
+   *  rounded ɒ yet at Checkpoint 1, so placing ɑ (LOT, CLOTH, PALM) also
+   *  fills THOUGHT: { "ɑ": ["ɒ"] }. Linked symbols never come up to place. */
+  linkedSymbols?: Record<string, string[]>
+  /** A note shown as an asterisk with a tooltip beside a row's word. */
+  rowNotes?: Record<string, string>
 }
 
 /** Chart sections, in the order the printed chart lists them. */
@@ -84,11 +93,11 @@ export const LexicalChartExercise: React.FC<LexicalChartExerciseProps> = ({
   quizIndex,
   onComplete,
 }) => {
-  const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null)
   const [chartData, setChartData] = useState<LexicalChartData | null>(null)
   const [userAnswers, setUserAnswers] = useState<{ [key: string]: string }>({})
   const [isCompleted, setIsCompleted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [progressLoaded, setProgressLoaded] = useState(false)
 
   // Load lexical chart data
   useEffect(() => {
@@ -98,10 +107,13 @@ export const LexicalChartExercise: React.FC<LexicalChartExerciseProps> = ({
         const data: LexicalChartData = await response.json()
         setChartData(data)
 
-        // Initialize empty answers
+        // Start empty, except the gimmes, which are placed for the learner.
+        const gimmes = new Set(data.preplacedSymbols ?? [])
         const initialAnswers: { [key: string]: string } = {}
         data.lexicalItems.forEach((item) => {
-          initialAnswers[item.id] = ''
+          initialAnswers[item.id] = gimmes.has(item.ipaSymbol)
+            ? item.ipaSymbol
+            : ''
         })
         setUserAnswers(initialAnswers)
       } catch (error) {
@@ -143,34 +155,157 @@ export const LexicalChartExercise: React.FC<LexicalChartExerciseProps> = ({
         }
       } catch (error) {
         console.error('Error loading quiz progress:', error)
+      } finally {
+        setProgressLoaded(true)
       }
     }
 
     loadProgress()
   }, [chartData, lessonId])
 
-  const handleSymbolSelect = (symbol: string) => {
-    setSelectedSymbol(symbol)
-  }
+  // Keep unfinished placements ({itemId: symbol}) on this device.
+  useExerciseDraft<{ [key: string]: string }>({
+    lessonId,
+    quizId: chartData?.id,
+    ready: progressLoaded,
+    isCompleted,
+    value: userAnswers,
+    // The pre-placed gimmes alone aren't progress worth saving.
+    isEmpty: (a) =>
+      !chartData ||
+      chartData.lexicalItems.every(
+        (item) =>
+          !a[item.id] ||
+          (chartData.preplacedSymbols ?? []).includes(item.ipaSymbol),
+      ),
+    parse: (raw) => {
+      if (!chartData || !raw || typeof raw !== 'object') return null
+      const out: { [key: string]: string } = {}
+      for (const item of chartData.lexicalItems) {
+        const symbol = (raw as Record<string, unknown>)[item.id]
+        out[item.id] = typeof symbol === 'string' ? symbol : ''
+      }
+      return out
+    },
+    onRestore: (a) => setUserAnswers(a),
+  })
 
+  // One symbol at a time, in a shuffled order (the chart order gives the
+  // answers away). A symbol leaves the queue once it's placed; "Skip" sends
+  // it to the back. Placing a symbol fills every row it belongs to, so the
+  // repeats (æ in TRAP and BATH, ɑ in LOT, CLOTH and PALM…) are one step.
+  const shuffledSymbols = useShuffledBank(chartData?.availableSymbols)
+  const [skips, setSkips] = useState<string[]>([])
+  // A symbol stays up until it's in its right box: a wrong box shows it in
+  // red, and clicking another box moves it there.
+  const queue = useMemo(() => {
+    if (!chartData) return []
+    const done = new Set(
+      chartData.lexicalItems
+        .filter((item) => userAnswers[item.id] === item.ipaSymbol)
+        .map((item) => item.ipaSymbol),
+    )
+    const gimmes = new Set(chartData.preplacedSymbols ?? [])
+    const linked = new Set(Object.values(chartData.linkedSymbols ?? {}).flat())
+    const left = shuffledSymbols.filter(
+      (sym) => !done.has(sym) && !gimmes.has(sym) && !linked.has(sym),
+    )
+    // Skipped symbols go to the back, in the order they were skipped.
+    const skipped = skips.filter((sym) => left.includes(sym))
+    return [...left.filter((sym) => !skipped.includes(sym)), ...skipped]
+  }, [chartData, shuffledSymbols, userAnswers, skips])
+  const currentSymbol = queue[0] ?? null
+
+  // Answers restored from the server or a draft (or saved before gimmes
+  // existed) may lack the gimmes: put them back in.
+  useEffect(() => {
+    if (!chartData || isCompleted) return
+    const gimmes = new Set(chartData.preplacedSymbols ?? [])
+    // A linked row (THOUGHT) follows its source symbol (ɑ) once it's placed.
+    const linkedDone = new Set(
+      Object.entries(chartData.linkedSymbols ?? {})
+        .filter(([source]) =>
+          chartData.lexicalItems.some(
+            (i) => i.ipaSymbol === source && userAnswers[i.id] === source,
+          ),
+        )
+        .flatMap(([, targets]) => targets),
+    )
+    const missing = chartData.lexicalItems.filter(
+      (item) =>
+        (gimmes.has(item.ipaSymbol) || linkedDone.has(item.ipaSymbol)) &&
+        !userAnswers[item.id],
+    )
+    if (missing.length === 0) return
+    setUserAnswers((prev) => {
+      const next = { ...prev }
+      for (const item of missing) next[item.id] = item.ipaSymbol
+      return next
+    })
+  }, [chartData, userAnswers, isCompleted])
+  const toPlaceTotal = useMemo(
+    () =>
+      (chartData?.availableSymbols ?? []).filter(
+        (sym) =>
+          !(chartData?.preplacedSymbols ?? []).includes(sym) &&
+          !Object.values(chartData?.linkedSymbols ?? {})
+            .flat()
+            .includes(sym),
+      ).length,
+    [chartData],
+  )
+  // The row just clicked with the wrong symbol, flashed red briefly.
+  const [missId, setMissId] = useState<string | null>(null)
+
+  // The current symbol goes in whichever box is clicked. A wrong box shows it
+  // in red and the same symbol stays up (clicking another box moves it); the
+  // right box turns green, fills any other rows with that symbol, and brings
+  // up the next one.
   const handlePositionClick = (itemId: string) => {
     // Once completed, answers are locked until "Try again".
-    if (isCompleted) return
-    if (selectedSymbol) {
-      setUserAnswers((prev) => ({
-        ...prev,
-        [itemId]: selectedSymbol,
-      }))
-      setSelectedSymbol(null) // Reset selection after placing
+    if (isCompleted || !chartData || !currentSymbol) return
+    const item = chartData.lexicalItems.find((i) => i.id === itemId)
+    if (!item || userAnswers[itemId] === item.ipaSymbol) return
+    const symbol = currentSymbol
+    const right = item.ipaSymbol === symbol
+    setUserAnswers((prev) => {
+      const next = { ...prev }
+      // Take it out of any wrong box it was in before.
+      for (const row of chartData.lexicalItems) {
+        if (next[row.id] === symbol && row.ipaSymbol !== symbol)
+          next[row.id] = ''
+      }
+      next[itemId] = symbol
+      if (right) {
+        const linked = chartData.linkedSymbols?.[symbol] ?? []
+        for (const row of chartData.lexicalItems) {
+          if (row.ipaSymbol === symbol) next[row.id] = symbol
+          if (linked.includes(row.ipaSymbol)) next[row.id] = row.ipaSymbol
+        }
+      }
+      return next
+    })
+    if (right) setSkips((prev) => prev.filter((sym) => sym !== symbol))
+    else {
+      setMissId(itemId)
+      setTimeout(() => setMissId((id) => (id === itemId ? null : id)), 700)
     }
   }
 
-  const handleClearPosition = (itemId: string) => {
-    if (isCompleted) return
-    setUserAnswers((prev) => ({
-      ...prev,
-      [itemId]: '',
-    }))
+  const skipCurrent = () => {
+    if (!currentSymbol || queue.length < 2) return
+    const sym = currentSymbol
+    setUserAnswers((prev) => {
+      const next = { ...prev }
+      for (const row of chartData?.lexicalItems ?? []) {
+        if (next[row.id] === sym && row.ipaSymbol !== sym) next[row.id] = ''
+      }
+      return next
+    })
+    setSkips((prev) => [
+      ...prev.filter((s) => s !== currentSymbol),
+      currentSymbol,
+    ])
   }
 
   const checkCategoryCompletion = (category: string) => {
@@ -254,11 +389,6 @@ export const LexicalChartExercise: React.FC<LexicalChartExerciseProps> = ({
       .map(([, items]) => items)
   }, [itemsByCategory])
 
-  // Every section is on screen at once now, so the bank holds the whole
-  // symbol set. Authored in chart order, which gives the answers away.
-  const shuffledSymbols = useShuffledBank(chartData?.availableSymbols)
-  const getAvailableSymbols = () => shuffledSymbols
-
   const isQuizValid = checkOverallCompletion()
 
   /**
@@ -291,96 +421,146 @@ export const LexicalChartExercise: React.FC<LexicalChartExerciseProps> = ({
         </Flex>
 
         {rowColumns.map((items, columnIndex) => (
-          <Grid
-            key={columnIndex}
-            templateColumns="minmax(96px, max-content) 46px"
-            borderRight={
-              columnIndex < rowColumns.length - 1
-                ? '1px solid white'
-                : undefined
-            }
-          >
-            {items.map((item) => {
-              const userAnswer = userAnswers[item.id]
-              const isCorrect = userAnswer === item.ipaSymbol
-              const hasAnswer = !!userAnswer
+          <Fragment key={columnIndex}>
+            {/* Later columns (the second consonant column) get their own
+                label too, as a spacer, so their words don't read as belonging
+                to the boxes on their left. */}
+            {columnIndex > 0 && (
+              <Flex
+                align="center"
+                justify="center"
+                px={1}
+                borderRight="1px solid white"
+              >
+                <Text
+                  fontSize="xs"
+                  fontWeight="bold"
+                  letterSpacing="2px"
+                  sx={{
+                    writingMode: 'vertical-rl',
+                    transform: 'rotate(180deg)',
+                  }}
+                >
+                  {CATEGORY_LABELS[category]}
+                </Text>
+              </Flex>
+            )}
+            <Grid
+              templateColumns="minmax(96px, max-content) 46px"
+              borderRight={
+                columnIndex < rowColumns.length - 1
+                  ? '1px solid white'
+                  : undefined
+              }
+            >
+              {items.map((item) => {
+                const userAnswer = userAnswers[item.id]
+                const isCorrect = userAnswer === item.ipaSymbol
+                const hasAnswer = !!userAnswer
 
-              return (
-                <Fragment key={item.id}>
-                  <GridItem
-                    px={2}
-                    py={1}
-                    borderBottom="1px solid white"
-                    borderRight="1px solid white"
-                  >
-                    <Tooltip
-                      label={item.wordBank.join(', ')}
-                      isDisabled={item.wordBank.length === 0}
-                      placement="top"
-                      hasArrow
-                      bg="brand.purple"
-                      color="white"
-                      fontSize="sm"
-                      maxW="300px"
-                      borderRadius="md"
+                return (
+                  <Fragment key={item.id}>
+                    <GridItem
+                      px={2}
+                      py={1}
+                      borderBottom="1px solid white"
+                      borderRight="1px solid white"
+                      // Right-aligned so each word sits against its own answer
+                      // box, not the box of the column to its left.
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="flex-end"
                     >
-                      {/* Only the nucleus is underlined (the {...} span in the
-                          data), the same as the printed chart. */}
-                      <Text
+                      <Tooltip
+                        label={item.wordBank.join(', ')}
+                        isDisabled={item.wordBank.length === 0}
+                        placement="top"
+                        hasArrow
+                        bg="brand.purple"
+                        color="white"
                         fontSize="sm"
-                        whiteSpace="nowrap"
-                        cursor={item.wordBank.length ? 'help' : 'default'}
+                        maxW="300px"
+                        borderRadius="md"
                       >
-                        {renderUnderlined(item.exampleWord)}
-                      </Text>
-                    </Tooltip>
-                  </GridItem>
-                  <GridItem
-                    as="button"
-                    type="button"
-                    aria-label={`${item.exampleWord.replace(/[{}]/g, '')}${
-                      userAnswer ? `, ${userAnswer} placed` : ', empty'
-                    }${
-                      isCorrect ? ', correct' : hasAnswer ? ', incorrect' : ''
-                    }`}
-                    borderBottom="1px solid white"
-                    display="flex"
-                    alignItems="center"
-                    justifyContent="center"
-                    cursor="pointer"
-                    bg={
-                      isCorrect ? 'green.100' : hasAnswer ? 'red.100' : 'white'
-                    }
-                    // The chart blocks reproduce the printed sheet and keep
-                    // their pastel fills in both modes, so the answer colour is
-                    // pinned rather than inherited from the card.
-                    color="gray.800"
-                    borderWidth="2px"
-                    // Dashed marks a wrong answer without relying on the fill
-                    // colour alone.
-                    borderStyle={hasAnswer && !isCorrect ? 'dashed' : 'solid'}
-                    borderColor="black"
-                    onClick={() => handlePositionClick(item.id)}
-                    onDoubleClick={() => handleClearPosition(item.id)}
-                    // Double-click clears, which the keyboard can't do —
-                    // Delete/Backspace is the equivalent for keyboard users.
-                    onKeyDown={(e: React.KeyboardEvent) => {
-                      if (e.key === 'Delete' || e.key === 'Backspace') {
-                        e.preventDefault()
-                        handleClearPosition(item.id)
+                        {/* Only the nucleus is underlined (the {...} span in the
+                          data), the same as the printed chart. */}
+                        <Text
+                          fontSize="sm"
+                          whiteSpace="nowrap"
+                          cursor={item.wordBank.length ? 'help' : 'default'}
+                        >
+                          {renderUnderlined(item.exampleWord)}
+                        </Text>
+                      </Tooltip>
+                      {chartData?.rowNotes?.[item.id] && (
+                        <Tooltip
+                          label={chartData?.rowNotes?.[item.id]}
+                          placement="top"
+                          hasArrow
+                          bg="brand.purple"
+                          color="white"
+                          fontSize="sm"
+                          maxW="280px"
+                          borderRadius="md"
+                        >
+                          <Text
+                            as="span"
+                            tabIndex={0}
+                            cursor="help"
+                            fontWeight="bold"
+                            color="brand.purple"
+                            ml={0.5}
+                            aria-label={chartData?.rowNotes?.[item.id]}
+                          >
+                            *
+                          </Text>
+                        </Tooltip>
+                      )}
+                    </GridItem>
+                    <GridItem
+                      as="button"
+                      type="button"
+                      aria-label={`${item.exampleWord.replace(/[{}]/g, '')}${
+                        userAnswer ? `, ${userAnswer} placed` : ', empty'
+                      }${
+                        isCorrect ? ', correct' : hasAnswer ? ', incorrect' : ''
+                      }`}
+                      borderBottom="1px solid white"
+                      display="flex"
+                      alignItems="center"
+                      justifyContent="center"
+                      cursor="pointer"
+                      bg={
+                        missId === item.id
+                          ? 'red.100'
+                          : isCorrect
+                          ? 'green.100'
+                          : hasAnswer
+                          ? 'red.100'
+                          : 'white'
                       }
-                    }}
-                    _hover={{ bg: 'whiteAlpha.800' }}
-                    transition="background 0.15s"
-                  >
-                    <Text fontSize="md" fontFamily="ipa">
-                      {userAnswer}
-                    </Text>
-                  </GridItem>
-                </Fragment>
-              )
-            })}
-          </Grid>
+                      // The chart blocks reproduce the printed sheet and keep
+                      // their pastel fills in both modes, so the answer colour is
+                      // pinned rather than inherited from the card.
+                      color="gray.800"
+                      borderWidth="2px"
+                      // Dashed marks a wrong answer without relying on the fill
+                      // colour alone.
+                      borderStyle={hasAnswer && !isCorrect ? 'dashed' : 'solid'}
+                      borderColor="black"
+                      onClick={() => handlePositionClick(item.id)}
+                      _hover={{ bg: 'whiteAlpha.800' }}
+                      transition="background 0.15s"
+                    >
+                      <Text fontSize="md" fontFamily="ipa">
+                        {userAnswer}
+                      </Text>
+                    </GridItem>
+                  </Fragment>
+                )
+              })}
+            </Grid>
+          </Fragment>
         ))}
       </Flex>
     )
@@ -393,25 +573,67 @@ export const LexicalChartExercise: React.FC<LexicalChartExerciseProps> = ({
   return (
     <VStack spacing={4} align="stretch" w="full" mx="auto" p={4}>
       <InstructionsBox>
-        Click on a symbol from the bank below, then click on the IPA Symbol
-        position next to the corresponding example word. Hover over example
-        words to see additional words with the same sound. Double-click on a
-        placed symbol to remove it.
+        Click the IPA Symbol box next to the lexical set each symbol belongs to.
+        Hover over a lexical set to see more words with the same sound. We’ve
+        given you a head start by filling in the familiar consonants.
       </InstructionsBox>
 
-      {/* Symbol Bank */}
-      <IPAKeyboard
-        customSymbols={getAvailableSymbols()}
-        onSymbolClick={handleSymbolSelect}
-        selectedSymbol={selectedSymbol}
-        showTextArea={false}
-        compact={true}
-        hideInstructions={true}
-        persistClickedSymbols={false}
-        title={BANK_TITLE.symbol}
-        symbolSize="bank"
-        maxW="100%"
-      />
+      {/* The symbol to place, pinned while the learner scrolls the chart. */}
+      {!isCompleted && (
+        <Flex
+          position="sticky"
+          top={0}
+          zIndex={2}
+          align="center"
+          justify="space-between"
+          gap={4}
+          wrap="wrap"
+          px={4}
+          py={3}
+          bg="surface.card"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          borderRadius="lg"
+          boxShadow="sm"
+        >
+          {currentSymbol ? (
+            <Flex align="center" gap={4}>
+              <Text fontWeight="bold" color="brand.iris">
+                Place this symbol:
+              </Text>
+              <Flex
+                align="center"
+                justify="center"
+                minW="64px"
+                h="64px"
+                px={3}
+                borderWidth="2px"
+                borderColor="brand.iris"
+                borderRadius="md"
+                bg="accent.subtle"
+                fontFamily="ipa"
+                className="ipa-text"
+                fontSize="3xl"
+                aria-live="polite"
+              >
+                {currentSymbol}
+              </Flex>
+              <Text fontSize="sm" color="text.muted">
+                {toPlaceTotal - queue.length + 1} of {toPlaceTotal}
+              </Text>
+            </Flex>
+          ) : (
+            <Text fontWeight="semibold">
+              Every symbol is placed. Click Finish to complete the chart.
+            </Text>
+          )}
+          {currentSymbol && queue.length > 1 && (
+            <Button size="sm" variant="brandGhost" onClick={skipCurrent}>
+              Skip for now
+            </Button>
+          )}
+        </Flex>
+      )}
       {/* The chart, matching the printed General American sheet: coloured
           blocks with a rotated section label down the left edge, each block a
           word/symbol grid inside a navy frame. Consonants carry two pairs. */}

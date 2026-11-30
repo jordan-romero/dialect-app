@@ -134,6 +134,8 @@ export const buildLessonOutlineLabels = (lesson: Lesson): string[] => {
 export interface OutlineItem {
   type: 'video' | 'resource' | 'quiz'
   label: string
+  /** Index into expandLessonSteps(lesson): the step this item opens. */
+  stepIndex: number
 }
 
 /** Typed outline (item kind + label) for the lesson description list. */
@@ -142,18 +144,22 @@ export const buildLessonOutline = (lesson: Lesson): OutlineItem[] => {
   const items: OutlineItem[] = []
   let quizIdx = 0
 
-  for (const step of expandLessonSteps(lesson)) {
+  expandLessonSteps(lesson).forEach((step, stepIndex) => {
     if (step.type === 'video') {
-      items.push({ type: 'video', label: lesson.videoTitle?.trim() || 'Video' })
+      items.push({
+        type: 'video',
+        label: lesson.videoTitle?.trim() || 'Video',
+        stepIndex,
+      })
     } else if (step.type === 'resource') {
       const r = resources[step.resourceIndex ?? 0]
-      if (r) items.push({ type: 'resource', label: r.name })
+      if (r) items.push({ type: 'resource', label: r.name, stepIndex })
     } else if (step.type === 'quiz') {
       const quiz = lesson.quiz?.find((q) => q.order === quizIdx)
-      items.push({ type: 'quiz', label: getQuizOutlineLabel(quiz) })
+      items.push({ type: 'quiz', label: getQuizOutlineLabel(quiz), stepIndex })
       quizIdx += 1
     }
-  }
+  })
 
   return items
 }

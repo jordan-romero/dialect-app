@@ -7,7 +7,10 @@ import {
   Alert,
   AlertIcon,
   Image,
+  Icon,
 } from '@chakra-ui/react'
+import { MdAutoAwesome } from 'react-icons/md'
+import { FiArrowLeft, FiArrowRight, FiCheck } from 'react-icons/fi'
 import { keyframes } from '@emotion/react'
 import { Lesson } from '../Course/courseTypes'
 
@@ -27,23 +30,32 @@ import LessonDescription from './LessonDescription'
 import Paper from '../../theme/Paper'
 import LessonOutro from './LessonOutro'
 import CourseComplete from './CourseComplete'
-import { VowelQuadrilateralExercise } from '../Exercises/VowelQuadrilateral'
 import { ConsonantRectangleExercise } from '../Exercises/ConsonantRectangleExercise'
 import { RepeatAfterMeExercise } from '../Exercises/RepeatAfterMeExercise'
 import { QuizCelebration } from '../Exercises/QuizCelebration'
-import IframeWithSkeleton from './IframeWithSkeleton'
+import IframeWithSkeleton, { googleDocViewerUrl } from './IframeWithSkeleton'
+import { resourceIntro, EXTERNAL_LINK_RETURN_NOTE } from './resourceIntros'
 import { useIpaAutoOpen } from '../../Community/IpaKeyboardPip'
 import { CorrectionsExercise } from '../Exercises/CorrectionsExercise'
 import { LexicalChartExercise } from '../Exercises/LexicalChartExercise'
 import { HangmanIPAExercise } from '../Exercises/HangmanIPAExercise'
 import LockedLessonPaywall from './LockedLessonPaywall'
+import SoundOnNote, { AUDIO_QUIZ_TYPES } from '../Exercises/SoundOnNote'
 import { expandLessonSteps, orderedResources } from './lessonOutline'
 import BuildDiphthongsExercise from '../Exercises/BuildDiphthongsExercise'
+import VowelQuadBuilderExercise from '../Exercises/VowelQuadBuilderExercise'
 import MatchingExercise from '../Exercises/MatchingExercise'
+import { clearDraft } from '../Exercises/useExerciseDraft'
 
 type LessonContainerProps = {
   lesson: Lesson
   onLessonComplete: () => void
+  /** Ignore the saved step and open on the first one (reviewing a completed
+   *  lesson from the lesson list). */
+  startAtBeginning?: boolean
+  /** The learner has finished this lesson before: every item on the lesson
+   *  homepage becomes a shortcut to its step. */
+  isLessonComplete?: boolean
 }
 
 const stepStorageKey = (lessonId: number) => `aa:lesson:${lessonId}:step`
@@ -51,6 +63,8 @@ const stepStorageKey = (lessonId: number) => `aa:lesson:${lessonId}:step`
 const LessonContainerV3: React.FC<LessonContainerProps> = ({
   lesson,
   onLessonComplete,
+  startAtBeginning = false,
+  isLessonComplete = false,
 }) => {
   // Lessons can opt out of the IPA keyboard popping open the moment a field
   // is focused (autoOpenIpaKeyboard = false); it stays available on the
@@ -59,9 +73,10 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
 
   // Resume where the learner left off: read the saved step for this lesson.
   // (CourseContainer keys this component by lesson id, so this initializer
-  // re-runs whenever a different lesson is opened.)
+  // re-runs whenever a different lesson is opened.) A completed lesson
+  // reopened from the lesson list starts over instead.
   const [currentStepIndex, setCurrentStepIndex] = useState(() => {
-    if (typeof window === 'undefined') return 0
+    if (startAtBeginning || typeof window === 'undefined') return 0
     const saved = Number(window.localStorage.getItem(stepStorageKey(lesson.id)))
     return Number.isInteger(saved) && saved > 0 ? saved : 0
   })
@@ -243,6 +258,9 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
   // "Try again": clear the saved answers for this quiz, reset local completion,
   // and force the quiz component to remount fresh.
   const handleRetryQuiz = async (quiz: { id: number; order: number }) => {
+    // Drop any locally saved in-progress answers so the fresh attempt
+    // doesn't resume them.
+    clearDraft(lesson.id, quiz.id)
     try {
       await fetch('/api/resetQuizProgress', {
         method: 'POST',
@@ -278,39 +296,54 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
         // as "Could not preview the file". Show them directly instead.
         const isImage =
           r.type === 'image' || /\.(png|jpe?g|gif|webp|svg)(\?|$)/i.test(r.url)
+        const intro = resourceIntro(r.name)
         return (
           <Box height="100%" overflowY="auto">
             <Box mb={8}>
               <Text fontWeight="bold" mb={2}>
                 {r.name}
               </Text>
+              {intro && (
+                // Same purple note callout the exercises use.
+                <Flex
+                  mb={4}
+                  gap={3}
+                  align="flex-start"
+                  bg="accent.subtle"
+                  borderLeft="4px solid"
+                  borderColor="brand.iris"
+                  borderRadius="md"
+                  p={4}
+                >
+                  <Icon
+                    as={MdAutoAwesome}
+                    color="brand.iris"
+                    boxSize={5}
+                    mt="2px"
+                    flexShrink={0}
+                    aria-hidden
+                  />
+                  <Text fontSize="sm" color="text.accent">
+                    {intro}
+                  </Text>
+                </Flex>
+              )}
               {isAudio ? (
                 <audio controls style={{ width: '100%' }} src={r.url} />
               ) : isLink ? (
-                <Box
+                <Flex
+                  direction={{ base: 'column', md: 'row' }}
+                  align={{ base: 'stretch', md: 'center' }}
+                  gap={{ base: 5, md: 8 }}
                   border="1px solid"
-                  borderColor="purple.100"
-                  borderRadius="xl"
-                  bg="purple.50"
-                  maxW="440px"
-                  p={4}
+                  borderColor="border.subtle"
+                  borderRadius="2xl"
+                  bg="accent.subtle"
+                  w="100%"
+                  maxW="1000px"
+                  mx="auto"
+                  p={{ base: 5, md: 8 }}
                 >
-                  <Text
-                    color="purple.900"
-                    fontSize="md"
-                    fontWeight="semibold"
-                    mb={2}
-                  >
-                    Explore the interactive IPA chart
-                  </Text>
-                  <Text color="gray.700" fontSize="sm" lineHeight="tall" mb={4}>
-                    This link will take you to the official International
-                    Phonetic Association’s interactive IPA chart. You can use
-                    this site to investigate unfamiliar symbols. Selecting a
-                    symbol will give you a description of the phoneme, as well
-                    as four different examples of the sound voiced by renowned
-                    linguists.
-                  </Text>
                   <Box
                     as="a"
                     href={r.url}
@@ -318,14 +351,13 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
                     rel="noreferrer"
                     display="block"
                     overflow="hidden"
-                    maxW="360px"
+                    flex={{ md: '1 1 55%' }}
                     border="1px solid"
-                    borderColor="purple.200"
-                    borderRadius="lg"
-                    boxShadow="sm"
-                    mb={4}
+                    borderColor="border.subtle"
+                    borderRadius="xl"
+                    boxShadow="md"
                     transition="transform 0.15s ease, box-shadow 0.15s ease"
-                    _hover={{ transform: 'translateY(-2px)', boxShadow: 'md' }}
+                    _hover={{ transform: 'translateY(-2px)', boxShadow: 'lg' }}
                   >
                     <Image
                       src="/interactiveIpaChartPreview.png"
@@ -333,17 +365,48 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
                       w="100%"
                     />
                   </Box>
-                  <Button
-                    as="a"
-                    href={r.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    variant="brandBold"
-                    size="sm"
-                  >
-                    Open the IPA chart ↗
-                  </Button>
-                </Box>
+                  <Box flex={{ md: '1 1 45%' }}>
+                    <Text
+                      color="text.accent"
+                      fontSize={{ base: 'lg', md: 'xl' }}
+                      fontWeight="semibold"
+                      mb={3}
+                    >
+                      Explore the interactive IPA chart
+                    </Text>
+                    <Text
+                      color="text.primary"
+                      fontSize="md"
+                      lineHeight="tall"
+                      mb={4}
+                    >
+                      This link will take you to the official International
+                      Phonetic Association’s interactive IPA chart. You can use
+                      this site to investigate unfamiliar symbols. Selecting a
+                      symbol will give you a description of the phoneme, as well
+                      as four different examples of the sound voiced by renowned
+                      linguists.
+                    </Text>
+                    <Text
+                      color="text.primary"
+                      fontSize="md"
+                      fontWeight="semibold"
+                      lineHeight="tall"
+                      mb={5}
+                    >
+                      {EXTERNAL_LINK_RETURN_NOTE}
+                    </Text>
+                    <Button
+                      as="a"
+                      href={r.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      variant="brandBold"
+                    >
+                      Open the IPA chart ↗
+                    </Button>
+                  </Box>
+                </Flex>
               ) : isImage ? (
                 <Image
                   src={r.url}
@@ -355,9 +418,8 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
                 />
               ) : (
                 <IframeWithSkeleton
-                  src={`https://docs.google.com/viewer?url=${encodeURIComponent(
-                    r.url,
-                  )}&embedded=true`}
+                  src={googleDocViewerUrl(r.url)}
+                  openUrl={r.url}
                   title={r.name}
                   height="750px"
                 />
@@ -367,7 +429,13 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
         )
       }
       case 'description':
-        return <LessonDescription lesson={lesson} />
+        return (
+          <LessonDescription
+            lesson={lesson}
+            isLessonComplete={isLessonComplete}
+            onOpenStep={(stepIndex) => setCurrentStepIndex(stepIndex)}
+          />
+        )
       case 'outro':
         // The course's final lesson ends on the course-complete finale
         // rather than the per-lesson "Lesson complete" slide.
@@ -390,9 +458,15 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
               />
             )}
             <Flex justify="space-between" align="center" mb={2} gap={3}>
-              <Text fontSize="lg" fontWeight="bold" color="text.primary">
-                {currentQuiz.title?.trim() || ''}
-              </Text>
+              <Flex align="center" gap={2}>
+                <Text fontSize="lg" fontWeight="bold" color="text.primary">
+                  {currentQuiz.title?.trim() || ''}
+                </Text>
+                {(currentQuiz.hasAudio ||
+                  AUDIO_QUIZ_TYPES.has(currentQuiz.quizType)) && (
+                  <SoundOnNote />
+                )}
+              </Flex>
               {/* Try again only appears once the quiz has been completed. */}
               {(quizCompletionStatus[currentQuiz.id] ||
                 completedQuizzes.includes(currentQuiz.order) ||
@@ -479,19 +553,13 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
                     />
                   )
                 case 'vowelQuad':
+                  // Reworked like Module 7's builder: the learner builds the
+                  // quadrilateral one vowel at a time.
                   return (
-                    <VowelQuadrilateralExercise
+                    <VowelQuadBuilderExercise
                       lessonId={lesson.id}
                       quizIndex={currentQuiz.order}
                       onComplete={() => handleQuizCompletion(currentQuiz.order)}
-                      onAllCorrectChange={(allCorrect) => {
-                        setFileBasedQuizAllCorrect((prev) => {
-                          const next = new Set(prev)
-                          if (allCorrect) next.add(currentQuiz.order)
-                          else next.delete(currentQuiz.order)
-                          return next
-                        })
-                      }}
                     />
                   )
                 case 'corrections':
@@ -523,6 +591,11 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
                     <ConsonantRectangleExercise
                       lessonId={lesson.id}
                       quizIndex={currentQuiz.order}
+                      hintImageUrl={
+                        lesson.resources?.find(
+                          (r) => r.name?.trim() === 'GenAm Consonant Placement',
+                        )?.url
+                      }
                       onComplete={() => handleQuizCompletion(currentQuiz.order)}
                       onAllCorrectChange={(allCorrect) => {
                         setFileBasedQuizAllCorrect((prev) => {
@@ -583,6 +656,10 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
   const isFinishButtonDisabled =
     isLastStep && currentStep.type === 'quiz' ? !isCurrentQuizCompleted : false
 
+  const nextLocked = isLastStep
+    ? isFinishButtonDisabled
+    : currentStep.type === 'quiz' && !isCurrentQuizCompleted
+
   const changeStep = (stepIndex: number) => {
     setCurrentStepIndex(stepIndex)
   }
@@ -635,7 +712,6 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
         ml="auto"
         mt="8"
         minHeight="calc(100vh - 300px)"
-        overflowY="auto"
         display="flex"
         flexDirection="column"
         justifyContent="space-between"
@@ -647,24 +723,66 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
         >
           {renderStepContent()}
         </Box>
-        <Flex justifyContent="space-between" mt={4}>
-          <Box>
+        {/* Lesson navigation: pinned to the bottom of the lesson panel so
+            Previous/Next are always in reach, however long the step is. */}
+        <Flex
+          data-lesson-nav
+          position="sticky"
+          // The panel's bottom padding would leave a gap under the bar (sticky
+          // offsets count from inside the padding), so pull it down flush.
+          bottom={{ base: -4, md: -8 }}
+          mb={{ base: -4, md: -8 }}
+          zIndex="docked"
+          mt={6}
+          mx={{ base: -4, md: 0 }}
+          px={{ base: 4, md: 5 }}
+          py={3}
+          gap={3}
+          align="center"
+          justify="space-between"
+          bg="surface.card"
+          borderWidth="1px"
+          borderBottomWidth={0}
+          borderColor="border.subtle"
+          borderTopRadius={{ base: 0, md: 'xl' }}
+          boxShadow="0 -4px 16px rgba(17, 24, 39, 0.08)"
+        >
+          <Box minW={{ base: '44px', md: '130px' }}>
             {currentStepIndex > 0 && (
               <Button
                 onClick={() => changeStep(currentStepIndex - 1)}
-                isDisabled={currentStepIndex === 0}
+                variant="brandGhost"
+                size="lg"
+                leftIcon={<FiArrowLeft />}
+                aria-label="Previous step"
+                px={{ base: 3, md: 6 }}
+                iconSpacing={{ base: 0, md: 2 }}
               >
-                Previous
+                <Box as="span" display={{ base: 'none', md: 'inline' }}>
+                  Previous
+                </Box>
               </Button>
             )}
           </Box>
-          <Box>
+          <Box textAlign="center" minW={0}>
+            <Text fontSize="sm" fontWeight="bold" color="text.muted">
+              Step {currentStepIndex + 1} of {steps.length}
+            </Text>
+            {nextLocked && (
+              <Text fontSize="xs" color="text.muted" noOfLines={1}>
+                Finish the exercise to continue
+              </Text>
+            )}
+          </Box>
+          <Box minW={{ base: '44px', md: '130px' }} textAlign="right">
             {!isLastStep ? (
               <Button
                 onClick={() => changeStep(currentStepIndex + 1)}
-                isDisabled={
-                  currentStep.type === 'quiz' && !isCurrentQuizCompleted
-                }
+                isDisabled={nextLocked}
+                variant="brandBold"
+                size="lg"
+                rightIcon={<FiArrowRight />}
+                px={{ base: 5, md: 8 }}
               >
                 Next
               </Button>
@@ -673,6 +791,10 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
                 onClick={markLessonComplete}
                 isLoading={isMarkingComplete}
                 isDisabled={isMarkingComplete || isFinishButtonDisabled}
+                variant="brandBold"
+                size="lg"
+                rightIcon={<FiCheck />}
+                px={{ base: 5, md: 8 }}
               >
                 Finish
               </Button>
