@@ -18,19 +18,13 @@ against the course database; renamed 2026-11-07; updated 2026-11-29.
 
 ## 1. Recordings that don't exist anywhere
 
-### 2B — Rhyming Words (4 words)
+### 2B — Rhyming Words (4 words) — recorded Dec 2026
 
-Quiz 1 options with no clip in Drive or on S3:
-
-| Option id | Word    | Question                         |
-| --------- | ------- | -------------------------------- |
-| 1276      | Nuclear | Q3 word-bank decoy               |
-| 1277      | Liar    | Q3 word-bank decoy               |
-| 1278      | Drier   | Q3 word-bank decoy               |
-| 1280      | Paired  | Q4, BARED column                 |
-
-Upload to `2. Why the IPA?/2B - Rhyming Words/` (`Nuclear.mp3`, …), the
-folder "Aired" and "Nought" now play from.
+Scott uploaded Nuclear, Liar, Drier and Paired to `2B - Rhyming Words/` on
+Dec 4. `scripts/apply-2026-12-beta-batch.mjs` attaches them to options 1276,
+1277, 1278 and 1280 once `drive-to-s3.mjs` has copied
+`scripts/manifests/2026-12-beta-batch.json`. The same batch adds Scott's 4B.2
+"My Baby" re-record and the 17.1–17.14 Hamlet RP line clips.
 
 ### Monophthongs recorded, not yet used
 

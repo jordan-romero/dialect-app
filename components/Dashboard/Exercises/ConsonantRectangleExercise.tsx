@@ -6,8 +6,6 @@ import {
   Flex,
   Text,
   VStack,
-  Wrap,
-  WrapItem,
   Tooltip,
   Table,
   Thead,
@@ -24,11 +22,11 @@ import {
   ModalBody,
   useDisclosure,
 } from '@chakra-ui/react'
-import { MdLightbulbOutline } from 'react-icons/md'
+import { MdLightbulbOutline, MdVolumeUp } from 'react-icons/md'
 import QuizNavigation from './QuizNavigation'
 import QuizSkeleton from './QuizSkeleton'
 import InstructionsBox from './InstructionsBox'
-import { BANK_BUTTON, BankHeading } from './bank'
+import { BankHeading } from './bank'
 import InfoTerm from './InfoTerm'
 import { useExerciseDraft } from './useExerciseDraft'
 
@@ -81,8 +79,9 @@ const Cell: React.FC<{
   slots: Slot[]
   placements: Record<string, string>
   selectedSymbol: string | null
+  missId: string | null
   onPlace: (slotId: string) => void
-}> = ({ slots, placements, selectedSymbol, onPlace }) => {
+}> = ({ slots, placements, selectedSymbol, missId, onPlace }) => {
   // Cells with no possible articulation. Same dashed rule as every other cell
   // so the grid reads as one continuous table rather than only appearing
   // around the shaded regions.
@@ -95,7 +94,8 @@ const Cell: React.FC<{
           .map((slot) => {
             const placed = placements[slot.id]
             const isCorrect = placed === slot.symbol
-            const isWrong = placed && placed !== slot.symbol
+            const isWrong =
+              (placed && placed !== slot.symbol) || missId === slot.id
             return (
               <Box
                 key={slot.id}
@@ -143,10 +143,13 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
 }) => {
   const hint = useDisclosure()
   const [data, setData] = useState<ConsonantRectData | null>(null)
-  const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null)
   // The bank is authored in grid order, which telegraphs the answers.
   const shuffledBank = useShuffledBank(data?.symbolBank)
   const [placements, setPlacements] = useState<Record<string, string>>({})
+  // "Skip for now" sends a symbol to the back of the queue.
+  const [skips, setSkips] = useState<string[]>([])
+  // The cell just clicked with the wrong symbol, flashed red briefly.
+  const [missId, setMissId] = useState<string | null>(null)
   const [isCompleted, setIsCompleted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [progressLoaded, setProgressLoaded] = useState(false)
@@ -218,6 +221,32 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
     onRestore: (p) => setPlacements(p),
   })
 
+  // One symbol at a time, like the Blank Lexical Chart (beta notes): a symbol
+  // stays up until it's in its right cell, then the next one comes up.
+  const queue = useMemo(() => {
+    if (!data) return []
+    const every = [...data.slots, ...data.specialSlots]
+    const done = new Set(
+      every.filter((s) => placements[s.id] === s.symbol).map((s) => s.symbol),
+    )
+    const left = shuffledBank.filter((sym) => !done.has(sym))
+    const skipped = skips.filter((sym) => left.includes(sym))
+    return [...left.filter((sym) => !skipped.includes(sym)), ...skipped]
+  }, [data, shuffledBank, placements, skips])
+  const currentSymbol = queue[0] ?? null
+  const totalSymbols = data?.symbolBank.length ?? 0
+
+  // Say each symbol's sound as it comes up (Scott's recordings). Browsers may
+  // block the very first one before any click; the speaker button replays it.
+  const lastSpoken = useRef<string | null>(null)
+  useEffect(() => {
+    if (!currentSymbol || isCompleted || !clips[currentSymbol]) return
+    if (lastSpoken.current === currentSymbol) return
+    lastSpoken.current = currentSymbol
+    playSymbol(currentSymbol)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentSymbol, clips, isCompleted])
+
   // index slots by manner+place for grid rendering
   const cellMap = useMemo(() => {
     const m: Record<string, Slot[]> = {}
@@ -238,20 +267,45 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
     onAllCorrectChange?.(allCorrect)
   }, [allCorrect, onAllCorrectChange])
 
+  // The current symbol goes in whichever cell is clicked. A wrong cell shows
+  // it in red and the same symbol stays up (clicking another cell moves it);
+  // the right cell turns green and brings up the next symbol.
   const placeSymbol = (slotId: string) => {
     // Once completed, placements are locked until "Try again".
-    if (isCompleted) return
-    if (selectedSymbol) {
-      setPlacements((p) => ({ ...p, [slotId]: selectedSymbol }))
-      setSelectedSymbol(null)
+    if (isCompleted || !data || !currentSymbol) return
+    const slot = [...data.slots, ...data.specialSlots].find(
+      (s) => s.id === slotId,
+    )
+    if (!slot || placements[slotId] === slot.symbol) return
+    const symbol = currentSymbol
+    setPlacements((p) => {
+      const next = { ...p }
+      // Take it out of any wrong cell it was in before.
+      for (const [id, sym] of Object.entries(next)) {
+        if (sym === symbol) delete next[id]
+      }
+      next[slotId] = symbol
+      return next
+    })
+    if (slot.symbol === symbol) {
+      setSkips((prev) => prev.filter((sym) => sym !== symbol))
     } else {
-      // clear if already filled
-      setPlacements((p) => {
-        const next = { ...p }
-        delete next[slotId]
-        return next
-      })
+      setMissId(slotId)
+      setTimeout(() => setMissId((id) => (id === slotId ? null : id)), 700)
     }
+  }
+
+  const skipCurrent = () => {
+    if (!currentSymbol || queue.length < 2) return
+    const sym = currentSymbol
+    setPlacements((p) => {
+      const next = { ...p }
+      for (const [id, placed] of Object.entries(next)) {
+        if (placed === sym) delete next[id]
+      }
+      return next
+    })
+    setSkips((prev) => [...prev.filter((s) => s !== sym), sym])
   }
 
   const handleFinish = async () => {
@@ -293,11 +347,11 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
   return (
     <VStack spacing={5} align="stretch">
       <InstructionsBox>
-        Click a symbol from the bank, then click the correct cell of the
-        rectangle to place it (when cognate pairs occur, the voiceless phoneme
-        goes on the left and the voiced phoneme belongs on the right). Click a
-        filled cell with nothing selected to clear it. Hover the row and column
-        headers for definitions.
+        Symbols come up one at a time. Click the correct cell of the rectangle
+        to place each one (when cognate pairs occur, the voiceless phoneme goes
+        on the left and the voiced phoneme belongs on the right). A wrong cell
+        turns red; click another cell to move the symbol there. Hover the row
+        and column headers for definitions.
       </InstructionsBox>
 
       <Box>
@@ -332,28 +386,62 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
             </ModalContent>
           </Modal>
         )}
-        <Wrap spacing={2}>
-          {shuffledBank.map((sym) => {
-            const used = Object.values(placements).includes(sym)
-            return (
-              <WrapItem key={sym}>
-                <Button
-                  {...BANK_BUTTON}
-                  fontFamily="ipa"
-                  variant={selectedSymbol === sym ? 'solid' : 'outline'}
-                  colorScheme={selectedSymbol === sym ? 'teal' : 'gray'}
-                  opacity={used ? 0.4 : 1}
-                  onClick={() => {
-                    setSelectedSymbol(sym)
-                    playSymbol(sym)
-                  }}
-                >
-                  {sym}
-                </Button>
-              </WrapItem>
-            )
-          })}
-        </Wrap>
+        <Flex
+          align="center"
+          justify="space-between"
+          gap={4}
+          wrap="wrap"
+          px={4}
+          py={3}
+          bg="surface.card"
+          borderWidth="1px"
+          borderColor="border.subtle"
+          borderRadius="lg"
+          boxShadow="sm"
+        >
+          {currentSymbol ? (
+            <Flex align="center" gap={4}>
+              <Text fontWeight="bold" color="brand.iris">
+                Place this symbol:
+              </Text>
+              <Flex
+                as="button"
+                type="button"
+                title="Hear this sound"
+                onClick={() => playSymbol(currentSymbol)}
+                align="center"
+                justify="center"
+                gap={2}
+                minW="64px"
+                h="64px"
+                px={3}
+                borderWidth="2px"
+                borderColor="brand.iris"
+                borderRadius="md"
+                bg="accent.subtle"
+                fontFamily="ipa"
+                className="ipa-text"
+                fontSize="3xl"
+                aria-live="polite"
+              >
+                {currentSymbol}
+                {clips[currentSymbol] && (
+                  <Box as={MdVolumeUp} boxSize={5} color="brand.iris" />
+                )}
+              </Flex>
+              <Text fontSize="sm" color="text.muted">
+                {totalSymbols - queue.length + 1} of {totalSymbols}
+              </Text>
+            </Flex>
+          ) : (
+            <Text fontWeight="semibold">Every symbol is placed.</Text>
+          )}
+          {currentSymbol && queue.length > 1 && !isCompleted && (
+            <Button size="sm" variant="brandGhost" onClick={skipCurrent}>
+              Skip for now
+            </Button>
+          )}
+        </Flex>
       </Box>
 
       {/* Grid */}
@@ -382,7 +470,8 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
                     key={`${manner}|${place}`}
                     slots={cellMap[`${manner}|${place}`] || []}
                     placements={placements}
-                    selectedSymbol={selectedSymbol}
+                    selectedSymbol={isCompleted ? null : currentSymbol}
+                    missId={missId}
                     onPlace={placeSymbol}
                   />
                 ))}
@@ -405,7 +494,8 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
           {data.specialSlots.map((slot, i) => {
             const placed = placements[slot.id]
             const isCorrect = placed === slot.symbol
-            const isWrong = placed && placed !== slot.symbol
+            const isWrong =
+              (placed && placed !== slot.symbol) || missId === slot.id
             return (
               <Flex
                 key={slot.id}
@@ -441,7 +531,7 @@ export const ConsonantRectangleExercise: React.FC<Props> = ({
                         ? 'green.500'
                         : isWrong
                         ? 'red.500'
-                        : selectedSymbol
+                        : currentSymbol && !isCompleted
                         ? 'teal.400'
                         : 'gray.300'
                     }
