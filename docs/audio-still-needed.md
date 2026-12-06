@@ -26,6 +26,15 @@ Dec 4. `scripts/apply-2026-12-beta-batch.mjs` attaches them to options 1276,
 `scripts/manifests/2026-12-beta-batch.json`. The same batch adds Scott's 4B.2
 "My Baby" re-record and the 17.1–17.14 Hamlet RP line clips.
 
+### 6B Vowel Quadrilateral — Krista's [ɪ] (1 clip)
+
+The quad plays Krista's 7B.Audio clips for every vowel except [ɪ]. She has
+never recorded it: it is not on S3 (only Scott's `6B.Audio/ĭ.wav`,
+`6E.Audio/ĭ.wav` and `MASTER IPA SOUNDS/SCOTT/ɪ.wav`) or in Drive. Until she
+does, [ɪ] stays on Scott's `6B.Audio/ĭ.wav`. Drop her clip at
+`7B.Audio/ɪ.mp3` and point `items` and `chartAudio` in
+`data/vowelQuadData.json` at it.
+
 ### Monophthongs recorded, not yet used
 
 Krista's and Scott's new [a] [e] [o] [ɒ] [ɔ] are on S3 under

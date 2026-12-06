@@ -17,7 +17,7 @@
         "i"
       ],
       "rhotic": false,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/i.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/i.mp3",
       "example": "FL{EE}CE"
     },
     {
@@ -35,7 +35,7 @@
         "ɛ"
       ],
       "rhotic": false,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%9B.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%9B.mp3",
       "example": "DR{E}SS"
     },
     {
@@ -44,7 +44,7 @@
         "æ"
       ],
       "rhotic": false,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C3%A6.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C3%A6.mp3",
       "example": "TR{A}P"
     },
     {
@@ -53,7 +53,7 @@
         "ɑ"
       ],
       "rhotic": false,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%91.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%91.mp3",
       "example": "L{O}T"
     },
     {
@@ -62,7 +62,7 @@
         "ʌ"
       ],
       "rhotic": false,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%CA%8C.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%CA%8C.mp3",
       "example": "STR{U}T"
     },
     {
@@ -71,7 +71,7 @@
         "ʊ"
       ],
       "rhotic": false,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%CA%8A.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%CA%8A.mp3",
       "example": "F{OO}T"
     },
     {
@@ -80,7 +80,7 @@
         "u"
       ],
       "rhotic": false,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/u.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/u.mp3",
       "example": "G{OO}SE"
     },
     {
@@ -89,7 +89,7 @@
         "ə"
       ],
       "rhotic": false,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%99.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%99.mp3",
       "example": "COMM{A}"
     },
     {
@@ -98,7 +98,7 @@
         "ɚ"
       ],
       "rhotic": true,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%9A.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%9A.mp3",
       "example": "LETT{ER}"
     },
     {
@@ -107,7 +107,7 @@
         "ɝ"
       ],
       "rhotic": true,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/6.%20Vowels/6B.Audio/%C9%9D.wav",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/7.%20Diphthongs%20%26%20Triphthongs/7B.Audio/%C9%9D.mp3",
       "example": "N{UR}SE"
     }
   ],
