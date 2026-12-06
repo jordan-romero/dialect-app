@@ -6,6 +6,7 @@ import {
   Flex,
   Heading,
   Icon,
+  Link,
   SimpleGrid,
   Text,
   Wrap,
@@ -176,6 +177,21 @@ const CourseComplete = () => (
       <Text fontSize="lg" color="text.muted" maxW="620px" mb={6}>
         From your first IPA symbol to transforming Hamlet&rsquo;s Advice into
         British RP, you now have a system for learning any dialect. Take a bow.
+        Now, it&rsquo;s time to put your skills to the test. Use the document
+        from 18A,{' '}
+        {/* Resource 40, the Module 18 handout, opened through a freshly
+            signed link so this keeps working after the course page loads. */}
+        <Link
+          href="/api/resource/40"
+          isExternal
+          color="brand.iris"
+          fontWeight="semibold"
+          textDecoration="underline"
+          textUnderlineOffset="2px"
+        >
+          &ldquo;Steps to Learn a Dialect or Accent&rdquo;
+        </Link>
+        , as your guide to study a dialect of your choice.
       </Text>
 
       <Wrap justify="center" spacing={2} mb={10}>
