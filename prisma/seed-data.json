@@ -1447,7 +1447,7 @@
       "quizType": "shortAnswer",
       "order": 2,
       "isCompleted": false,
-      "instructions": "Using your existing transcription of [_Comma Gets a Cure_ from the previous module](https://acting-accents.s3.amazonaws.com/13.%20Segmental%20Features%20of%20the%20Dialect/13D%20-%20Segmental%20RP%20Features%20of%20Comma.pdf), review your work and add in the distinctive features you’ve learned about within this module. Type each line in RP, then reveal the answer key for that line to check your work.\n\nExtra challenge: Transcribe the rest of the passage into RP, from “Sarah was sentimental” to the end, then check your work against the [Comma RP Answer Key](https://acting-accents.s3.amazonaws.com/14.%20Distinct%20Features%20of%20the%20Dialect/14C.2%20-%20Comma%20RP%20Answer%20Key.pdf) PDF."
+      "instructions": "Using your existing transcription of [_Comma Gets a Cure_ from the previous module](https://acting-accents.s3.amazonaws.com/13.%20Segmental%20Features%20of%20the%20Dialect/13D%20-%20Segmental%20RP%20Features%20of%20Comma.pdf), review your work and add in the distinctive features you’ve learned about within this module. Type each line in RP, then reveal the answer key for that line to check your work.\n\nExtra challenge: Transcribe the rest of the passage into RP, from “When she got there” to the end, then check your work against the [Comma RP Answer Key](https://acting-accents.s3.amazonaws.com/14.%20Distinct%20Features%20of%20the%20Dialect/14C.2%20-%20Comma%20RP%20Answer%20Key.pdf) PDF."
     },
     {
       "id": 44,
@@ -4130,7 +4130,7 @@
     },
     {
       "id": 432,
-      "text": "Well, here's a story for you: Sarah Perry was a veterinary nurse who had been",
+      "text": "Well, here's a story for you:",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4138,7 +4138,7 @@
     },
     {
       "id": 433,
-      "text": "working daily at an old zoo in a deserted district of the territory, so she was",
+      "text": "Sarah Perry was a veterinary nurse",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4146,7 +4146,7 @@
     },
     {
       "id": 434,
-      "text": "very happy to start a new job at a superb private practice in north square near",
+      "text": "who had been working daily at an old zoo",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4154,7 +4154,7 @@
     },
     {
       "id": 435,
-      "text": "the Duke Street Tower. That area was much nearer for her and more to her liking.",
+      "text": "in a deserted district of the territory,",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4162,7 +4162,7 @@
     },
     {
       "id": 436,
-      "text": "Even so, on her first morning, she felt stressed. She ate a bowl of porridge,",
+      "text": "so she was very happy to start a new job",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4170,7 +4170,7 @@
     },
     {
       "id": 437,
-      "text": "checked herself in the mirror and washed her face in a hurry. Then she put on a",
+      "text": "at a superb private practice in north square",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4178,7 +4178,7 @@
     },
     {
       "id": 438,
-      "text": "plain yellow dress and a fleece jacket, picked up her kit and headed for work.",
+      "text": "near the Duke Street Tower.",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4186,7 +4186,7 @@
     },
     {
       "id": 439,
-      "text": "When she got there, there was a woman with a goose waiting for her. The",
+      "text": "That area was much nearer for her",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4194,7 +4194,7 @@
     },
     {
       "id": 440,
-      "text": "woman gave Sarah an official letter from the vet. The letter implied that the",
+      "text": "and more to her liking.",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4202,7 +4202,7 @@
     },
     {
       "id": 441,
-      "text": "animal could be suffering from a rare form of foot and mouth disease, which was",
+      "text": "Even so, on her first morning, she felt stressed.",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4210,7 +4210,39 @@
     },
     {
       "id": 442,
-      "text": "surprising, because normally you would only expect to see it in a dog or a goat.",
+      "text": "She ate a bowl of porridge,",
+      "questionType": "shortAnswer",
+      "quizId": 43,
+      "categories": [],
+      "audioUrl": null
+    },
+    {
+      "id": 486,
+      "text": "checked herself in the mirror",
+      "questionType": "shortAnswer",
+      "quizId": 43,
+      "categories": [],
+      "audioUrl": null
+    },
+    {
+      "id": 487,
+      "text": "and washed her face in a hurry.",
+      "questionType": "shortAnswer",
+      "quizId": 43,
+      "categories": [],
+      "audioUrl": null
+    },
+    {
+      "id": 488,
+      "text": "Then she put on a plain yellow dress and a fleece jacket,",
+      "questionType": "shortAnswer",
+      "quizId": 43,
+      "categories": [],
+      "audioUrl": null
+    },
+    {
+      "id": 489,
+      "text": "picked up her kit and headed for work.",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -15186,7 +15218,7 @@
     },
     {
       "id": 1400,
-      "optionText": "wɛɫ hɪə̆z ə stɔɹĭ fɔ ju ‖ sɛɹə pɛɹĭ wəz ə ˈvɛtɹ̥ɪˌnɛɹĭ nɜs hu hæd bin",
+      "optionText": "wɛɫ hɪə̆z ə stɔɹĭ fɔ ju ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15196,7 +15228,7 @@
     },
     {
       "id": 1401,
-      "optionText": "wɜkɪŋ deɪ̆lĭ æt ən əʊ̆ɫd zu ɪn ə dɪzɜtɪd̚ ˈdɪstɹ̥ɪkt əv ðə ˈtɛɹɪˌtɹ̥ĭ | səʊ̆ ʃi wəz",
+      "optionText": "sɛɹə pɛɹĭ wəz ə ˈvɛtɹ̥ɪˌnɛɹĭ nɜs",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15206,7 +15238,7 @@
     },
     {
       "id": 1402,
-      "optionText": "vɛɹĭ hæpĭ tʊ stɑt ə nɪ̆u d͡ʒɒb æt ə sɪ̆uˈpɜb͜ pɹ̥aɪ̆vɪt pɹ̥æktɪs ɪn nɔθ skwɛː nɪə̆",
+      "optionText": "hu hæd bin wɜkɪŋ deɪ̆lĭ æt ən əʊ̆ɫd zu",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15216,7 +15248,7 @@
     },
     {
       "id": 1403,
-      "optionText": "ðə dɪ̆uk stɹ̥it̚ taʊ̆ə̆ ‖ ðæt ɛɹi.ə wəz mʌt͡ʃ nɪɹə fɔ hə ɹənd mɔ tʊ hɜ laɪ̆kɪŋ ‖",
+      "optionText": "ɪn ə dɪzɜtɪd̚ ˈdɪstɹ̥ɪkt əv ðə ˈtɛɹɪˌtɹ̥ĭ |",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15226,7 +15258,7 @@
     },
     {
       "id": 1404,
-      "optionText": "ivn̩ səʊ̆ | ɒn hə fɜst mɔnɪŋ ʃi fɛlt stɹ̥ɛst ‖ ʃi eɪ̆t ə bəʊ̆ɫ əv pɔɹɪd͡ʒ |",
+      "optionText": "səʊ̆ ʃi wəz vɛɹĭ hæpĭ tʊ stɑt ə nɪ̆u d͡ʒɒb",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15236,7 +15268,7 @@
     },
     {
       "id": 1405,
-      "optionText": "t͡ʃɛkt həsɛɫf ɪn ðə mɪɹə ɹænd wɒʃt hə feɪ̆s ɪn ə hʌɹĭ ‖ ðɛn ʃi pʊt ɒn ə",
+      "optionText": "æt ə sɪ̆uˈpɜb͜ pɹ̥aɪ̆vɪt pɹ̥æktɪs ɪn nɔθ skwɛː",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15246,7 +15278,7 @@
     },
     {
       "id": 1406,
-      "optionText": "pl̥eɪ̆n jɛləʊ̆ dɹɛs ənd ə flis d͡ʒækɪt | pɪkt ʌp hə kɪt ænd hɛdɪd fə wɜk ‖",
+      "optionText": "nɪə̆ ðə dɪ̆uk stɹ̥it̚ taʊ̆ə̆ ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15256,7 +15288,7 @@
     },
     {
       "id": 1407,
-      "optionText": "wɛn ʃi gɒt ðɛə̆ | ðɛ wɑz ə wʊmn̩ wɪð ə gus weɪ̆tɪŋ fɔ hɜ | ðə",
+      "optionText": "ðæt ɛɹi.ə wəz mʌt͡ʃ nɪɹə fɔ hə",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15266,7 +15298,7 @@
     },
     {
       "id": 1408,
-      "optionText": "wʊmn̩ geɪ̆v sɛɹə ən əfɪʃɫ͜ lɛtə fɹəm ðə vɛt || ðə lɛtəɹɪmplaɪ̆d̚ ðæt ði",
+      "optionText": "ɹənd mɔ tʊ hɜ laɪ̆kɪŋ ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15276,7 +15308,7 @@
     },
     {
       "id": 1409,
-      "optionText": "ænəmɫ̩ kʊd bi sʌfɹɪŋ fɹəm ə ɹɛː fɔm əv fʊt ənd maʊ̆θ dɪziz | wɪt͡ʃ wɑz",
+      "optionText": "ivn̩ səʊ̆ | ɒn hə fɜst mɔnɪŋ ʃi fɛlt stɹ̥ɛst ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15286,13 +15318,53 @@
     },
     {
       "id": 1410,
-      "optionText": "səpɹ̥aɪ̆zɪŋ | bɪkɒz nɔməlĭ ju wʊd əʊ̆nlĭ ɛkspɛkt̚ tʊ si ɪt ɪn ə dɒg ɔɹə gəʊ̆t ||",
+      "optionText": "ʃi eɪ̆t ə bəʊ̆ɫ əv pɔɹɪd͡ʒ |",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
       "audioUrl": null,
       "feedback": null,
       "questionId": 442
+    },
+    {
+      "id": 1477,
+      "optionText": "t͡ʃɛkt həsɛɫf ɪn ðə mɪɹə",
+      "isCorrect": true,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": null,
+      "feedback": null,
+      "questionId": 486
+    },
+    {
+      "id": 1478,
+      "optionText": "ɹænd wɒʃt hə feɪ̆s ɪn ə hʌɹĭ ‖",
+      "isCorrect": true,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": null,
+      "feedback": null,
+      "questionId": 487
+    },
+    {
+      "id": 1479,
+      "optionText": "ðɛn ʃi pʊt ɒn ə pl̥eɪ̆n jɛləʊ̆ dɹɛs ənd ə flis d͡ʒækɪt |",
+      "isCorrect": true,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": null,
+      "feedback": null,
+      "questionId": 488
+    },
+    {
+      "id": 1480,
+      "optionText": "pɪkt ʌp hə kɪt ænd hɛdɪd fə wɜk ‖",
+      "isCorrect": true,
+      "rhymeCategory": null,
+      "rhymingWordId": null,
+      "audioUrl": null,
+      "feedback": null,
+      "questionId": 489
     },
     {
       "id": 1430,
