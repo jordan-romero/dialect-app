@@ -260,7 +260,7 @@
       "id": 13,
       "title": "Transcription Concepts",
       "description": "In this module, you’ll learn about some of the best practices when transcribing in the IPA.",
-      "videoUrl": "https://acting-accents.s3.amazonaws.com/8.%20Transcription%20Concepts/8%20Transcription%20Concepts.mp4",
+      "videoUrl": "https://acting-accents.s3.amazonaws.com/8.%20Transcription%20Concepts/8%20Transcription%20Concepts.2026-12.mp4",
       "videoTitle": "Transcription Concepts",
       "courseId": 2,
       "passScore": null,
@@ -341,13 +341,13 @@
           "type": "video"
         },
         {
+          "type": "quiz"
+        },
+        {
+          "type": "quiz"
+        },
+        {
           "type": "resource"
-        },
-        {
-          "type": "quiz"
-        },
-        {
-          "type": "quiz"
         },
         {
           "type": "outro"
@@ -785,7 +785,7 @@
       "id": 9,
       "name": "Expanded Lexical Sets",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/2.+Why+the+IPA%3F/2A+-+Expanded+Lexical+Sets.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2026-12/2A%20-%20Expanded%20Lexical%20Sets.pdf",
       "courseId": null,
       "lessonId": 2,
       "order": 1
@@ -900,21 +900,21 @@
     },
     {
       "id": 24,
-      "name": "Dialect Audio/Video Collections",
+      "name": "Dialect Audio & Video Collections",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/12.+Gathering+Resources/12C+-+Dialect+Audio_Video+Collections.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/12.%20Gathering%20Resources/2026-12/12D%20-%20Dialect%20Audio%20%26%20Video%20Collections.pdf",
       "courseId": null,
       "lessonId": 17,
-      "order": 2
+      "order": 3
     },
     {
       "id": 25,
       "name": "Resource Quality Examples",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/12.+Gathering+Resources/12D+-+Resource+Quality+Examples.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/12.%20Gathering%20Resources/2026-12/12C%20-%20Resource%20Quality%20Examples.pdf",
       "courseId": null,
       "lessonId": 17,
-      "order": 3
+      "order": 2
     },
     {
       "id": 26,
@@ -956,7 +956,7 @@
       "id": 30,
       "name": "British RP Resource Links",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/15.%20Prosody%20of%20the%20Dialect/15A%20-%20British%20RP%20Resource%20Links.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/15.%20Prosody%20of%20the%20Dialect/2026-12/15A%20-%20British%20RP%20Resource%20Links.pdf",
       "courseId": null,
       "lessonId": 20,
       "order": 0
@@ -983,7 +983,7 @@
       "id": 33,
       "name": "Marking the Prosody",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/15.%20Prosody%20of%20the%20Dialect/15C%20-%20Marking%20the%20Prosody.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/15.%20Prosody%20of%20the%20Dialect/2026-12/15C%20-%20Marking%20the%20Prosody.pdf",
       "courseId": null,
       "lessonId": 20,
       "order": 3
@@ -1001,7 +1001,7 @@
       "id": 35,
       "name": "British RP Lexical Chart",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16A%20-%20British%20RP%20Lexical%20Chart.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/2026-12/16A%20-%20British%20RP%20Lexical%20Chart.pdf",
       "courseId": null,
       "lessonId": 23,
       "order": 0
@@ -1019,16 +1019,16 @@
       "id": 38,
       "name": "Self-Tape",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/18A%20-%20Self-Tape.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/2026-12/18C%20-%20Self-Tape.pdf",
       "courseId": null,
       "lessonId": 22,
-      "order": 0
+      "order": 2
     },
     {
       "id": 39,
       "name": "Deciding Your Next Dialect",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/18B%20-%20Deciding%20Your%20Next%20Dialect.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/2026-12/18B%20-%20Deciding%20Your%20Next%20Dialect.pdf",
       "courseId": null,
       "lessonId": 22,
       "order": 1
@@ -1037,16 +1037,16 @@
       "id": 40,
       "name": "Steps to Learn a New Dialect or Accent",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/18C%20-%20Steps%20to%20Learn%20a%20New%20Dialect%20or%20Accent.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/2026-12/18A%20-%20Steps%20to%20Learn%20a%20New%20Dialect%20or%20Accent.pdf",
       "courseId": null,
       "lessonId": 22,
-      "order": 2
+      "order": 0
     },
     {
       "id": 41,
       "name": "Dialects and Accents Resource List",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/18D%20-%20Dialects%20and%20Accents%20Resource%20List.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/2026-12/18D%20-%20Dialects%20and%20Accents%20Resource%20List.pdf",
       "courseId": null,
       "lessonId": 22,
       "order": 3
@@ -1247,7 +1247,7 @@
       "quizType": "shortAnswer",
       "order": 2,
       "isCompleted": false,
-      "instructions": "Transcribe the following words into the IPA using the provided IPA keyboard. Click the word to hear it pronounced. Once you’re done, click “reveal answer.”"
+      "instructions": "Transcribe the following words into the IPA using the provided IPA keyboard. Click the “Play Audio” button to hear the target word pronounced. Once you’re done, click “reveal answer.”"
     },
     {
       "id": 26,
@@ -1447,7 +1447,7 @@
       "quizType": "shortAnswer",
       "order": 2,
       "isCompleted": false,
-      "instructions": "Using your existing transcription of Comma Gets a Cure from the previous module, review your work and add in the distinctive features you’ve learned about within this module. Type each line in RP, then reveal the answer key for that line to check your work."
+      "instructions": "Using your existing transcription of [_Comma Gets a Cure_ from the previous module](https://acting-accents.s3.amazonaws.com/13.%20Segmental%20Features%20of%20the%20Dialect/13D%20-%20Segmental%20RP%20Features%20of%20Comma.pdf), review your work and add in the distinctive features you’ve learned about within this module. Type each line in RP, then reveal the answer key for that line to check your work.\n\nExtra challenge: Transcribe the rest of the passage into RP, from “When she got there” to the end, then check your work against the [Comma RP Answer Key](https://acting-accents.s3.amazonaws.com/14.%20Distinct%20Features%20of%20the%20Dialect/14C.2%20-%20Comma%20RP%20Answer%20Key.pdf) PDF."
     },
     {
       "id": 44,
@@ -4130,7 +4130,7 @@
     },
     {
       "id": 432,
-      "text": "Well, here's a story for you: Sarah Perry was a veterinary nurse who had been",
+      "text": "Well, here's a story for you:",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4138,7 +4138,7 @@
     },
     {
       "id": 433,
-      "text": "working daily at an old zoo in a deserted district of the territory, so she was",
+      "text": "Sarah Perry was a veterinary nurse",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4146,7 +4146,7 @@
     },
     {
       "id": 434,
-      "text": "very happy to start a new job at a superb private practice in north square near",
+      "text": "who had been working daily at an old zoo",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4154,7 +4154,7 @@
     },
     {
       "id": 435,
-      "text": "the Duke Street Tower. That area was much nearer for her and more to her liking.",
+      "text": "in a deserted district of the territory,",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4162,7 +4162,7 @@
     },
     {
       "id": 436,
-      "text": "Even so, on her first morning, she felt stressed. She ate a bowl of porridge,",
+      "text": "so she was very happy to start a new job",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4170,7 +4170,7 @@
     },
     {
       "id": 437,
-      "text": "checked herself in the mirror and washed her face in a hurry. Then she put on a",
+      "text": "at a superb private practice in north square",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4178,7 +4178,7 @@
     },
     {
       "id": 438,
-      "text": "plain yellow dress and a fleece jacket, picked up her kit and headed for work.",
+      "text": "near the Duke Street Tower.",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4186,7 +4186,7 @@
     },
     {
       "id": 439,
-      "text": "When she got there, there was a woman with a goose waiting for her. The",
+      "text": "That area was much nearer for her",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4194,7 +4194,7 @@
     },
     {
       "id": 440,
-      "text": "woman gave Sarah an official letter from the vet. The letter implied that the",
+      "text": "and more to her liking.",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4202,7 +4202,7 @@
     },
     {
       "id": 441,
-      "text": "animal could be suffering from a rare form of foot and mouth disease, which was",
+      "text": "Even so, on her first morning, she felt stressed.",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4210,127 +4210,39 @@
     },
     {
       "id": 442,
-      "text": "surprising, because normally you would only expect to see it in a dog or a goat.",
+      "text": "She ate a bowl of porridge,",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
       "audioUrl": null
     },
     {
-      "id": 443,
-      "text": "Sarah was sentimental, so this made her feel sorry for the beautiful bird. Before",
+      "id": 486,
+      "text": "checked herself in the mirror",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
       "audioUrl": null
     },
     {
-      "id": 444,
-      "text": "long, that itchy goose began to strut around the office like a lunatic, which made",
+      "id": 487,
+      "text": "and washed her face in a hurry.",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
       "audioUrl": null
     },
     {
-      "id": 445,
-      "text": "an unsanitary mess. The goose's owner, Mary Harrison, kept calling, \"Comma,",
+      "id": 488,
+      "text": "Then she put on a plain yellow dress and a fleece jacket,",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
       "audioUrl": null
     },
     {
-      "id": 446,
-      "text": "Comma,\" which Sarah thought was an odd choice for a name. Comma was",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 447,
-      "text": "strong and huge, so it would take some force to trap her, but Sarah had a",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 448,
-      "text": "different idea. First she tried gently stroking the goose's lower back with her",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 449,
-      "text": "palm, then singing a tune to her. Finally, she administered ether. Her efforts",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 450,
-      "text": "were not futile. In no time, the goose began to tire, so Sarah was able to hold",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 451,
-      "text": "onto Comma and give her a relaxing bath. Once Sarah had managed to bathe",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 452,
-      "text": "the goose, she wiped her off with a cloth and laid her on her right side.",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 453,
-      "text": "Then Sarah confirmed the vet’s diagnosis. Almost immediately, she remembered",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 454,
-      "text": "an effective treatment that required her to measure out a lot of medicine.",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 455,
-      "text": "Sarah warned that this course of treatment might be expensive–either five",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 456,
-      "text": "or six times the cost of penicillin. I can’t imagine paying so much,",
-      "questionType": "shortAnswer",
-      "quizId": 43,
-      "categories": [],
-      "audioUrl": null
-    },
-    {
-      "id": 457,
-      "text": "but Mrs. Harrison—a millionaire lawyer—thought it was a fair price for a cure.",
+      "id": 489,
+      "text": "picked up her kit and headed for work.",
       "questionType": "shortAnswer",
       "quizId": 43,
       "categories": [],
@@ -4398,7 +4310,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.1.mp3"
     },
     {
       "id": 471,
@@ -4406,7 +4318,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.2.mp3"
     },
     {
       "id": 472,
@@ -4414,7 +4326,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.3.mp3"
     },
     {
       "id": 473,
@@ -4422,7 +4334,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.4.mp3"
     },
     {
       "id": 474,
@@ -4430,7 +4342,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.5.mp3"
     },
     {
       "id": 475,
@@ -4438,7 +4350,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.6.mp3"
     },
     {
       "id": 476,
@@ -4446,7 +4358,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.7.mp3"
     },
     {
       "id": 477,
@@ -4454,7 +4366,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.8.mp3"
     },
     {
       "id": 478,
@@ -4462,7 +4374,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.9.mp3"
     },
     {
       "id": 479,
@@ -4470,7 +4382,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.10.mp3"
     },
     {
       "id": 480,
@@ -4478,7 +4390,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.11.mp3"
     },
     {
       "id": 481,
@@ -4486,7 +4398,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.12.mp3"
     },
     {
       "id": 482,
@@ -4494,7 +4406,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.13.mp3"
     },
     {
       "id": 483,
@@ -4502,7 +4414,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.14.mp3"
     },
     {
       "id": 484,
@@ -6100,7 +6012,7 @@
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/4.%20Rethinking%20Speech/4B.Audio/4B.2.mp3",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/4.%20Rethinking%20Speech/4B.Audio/4B.2.v2.mp3",
       "feedback": null,
       "questionId": 6
     },
@@ -14752,7 +14664,7 @@
       "feedback": null,
       "rhymeCategory": null,
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Nuclear.mp3"
     },
     {
       "id": 1277,
@@ -14762,7 +14674,7 @@
       "feedback": null,
       "rhymeCategory": null,
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Liar.mp3"
     },
     {
       "id": 1278,
@@ -14772,7 +14684,7 @@
       "feedback": null,
       "rhymeCategory": null,
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Drier.mp3"
     },
     {
       "id": 1279,
@@ -14792,7 +14704,7 @@
       "feedback": null,
       "rhymeCategory": "Bared",
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Paired.mp3"
     },
     {
       "id": 1281,
@@ -15306,7 +15218,7 @@
     },
     {
       "id": 1400,
-      "optionText": "wɛɫ hɪə̆z ə stɔɹĭ fɔ ju ‖ sɛɹə pɛɹĭ wəz ə ˈvɛtɹ̥ɪˌnɛɹĭ nɜs hu hæd bin",
+      "optionText": "wɛɫ hɪə̆z ə stɔɹĭ fɔ ju ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15316,7 +15228,7 @@
     },
     {
       "id": 1401,
-      "optionText": "wɜkɪŋ deɪ̆lĭ æt ən əʊ̆ɫd zu ɪn ə dɪzɜtɪd̚ ˈdɪstɹ̥ɪkt əv ðə ˈtɛɹɪˌtɹ̥ĭ | səʊ̆ ʃi wəz",
+      "optionText": "sɛɹə pɛɹĭ wəz ə ˈvɛtɹ̥ɪˌnɛɹĭ nɜs",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15326,7 +15238,7 @@
     },
     {
       "id": 1402,
-      "optionText": "vɛɹĭ hæpĭ tʊ stɑt ə nɪ̆u d͡ʒɒb æt ə sɪ̆uˈpɜb͜ pɹ̥aɪ̆vɪt pɹ̥æktɪs ɪn nɔθ skwɛː nɪə̆",
+      "optionText": "hu hæd bin wɜkɪŋ deɪ̆lĭ æt ən əʊ̆ɫd zu",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15336,7 +15248,7 @@
     },
     {
       "id": 1403,
-      "optionText": "ðə dɪ̆uk stɹ̥it̚ taʊ̆ə̆ ‖ ðæt ɛɹi.ə wəz mʌt͡ʃ nɪɹə fɔ hə ɹənd mɔ tʊ hɜ laɪ̆kɪŋ ‖",
+      "optionText": "ɪn ə dɪzɜtɪd̚ ˈdɪstɹ̥ɪkt əv ðə ˈtɛɹɪˌtɹ̥ĭ |",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15346,7 +15258,7 @@
     },
     {
       "id": 1404,
-      "optionText": "ivn̩ səʊ̆ | ɒn hə fɜst mɔnɪŋ ʃi fɛlt stɹ̥ɛst ‖ ʃi eɪ̆t ə bəʊ̆ɫ əv pɔɹɪd͡ʒ |",
+      "optionText": "səʊ̆ ʃi wəz vɛɹĭ hæpĭ tʊ stɑt ə nɪ̆u d͡ʒɒb",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15356,7 +15268,7 @@
     },
     {
       "id": 1405,
-      "optionText": "t͡ʃɛkt həsɛɫf ɪn ðə mɪɹə ɹænd wɒʃt hə feɪ̆s ɪn ə hʌɹĭ ‖ ðɛn ʃi pʊt ɒn ə",
+      "optionText": "æt ə sɪ̆uˈpɜb͜ pɹ̥aɪ̆vɪt pɹ̥æktɪs ɪn nɔθ skwɛː",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15366,7 +15278,7 @@
     },
     {
       "id": 1406,
-      "optionText": "pl̥eɪ̆n jɛləʊ̆ dɹɛs ənd ə flis d͡ʒækɪt | pɪkt ʌp hə kɪt ænd hɛdɪd fə wɜk ‖",
+      "optionText": "nɪə̆ ðə dɪ̆uk stɹ̥it̚ taʊ̆ə̆ ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15376,7 +15288,7 @@
     },
     {
       "id": 1407,
-      "optionText": "wɛn ʃi gɒt ðɛə̆ | ðɛ wɑz ə wʊmn̩ wɪð ə gus weɪ̆tɪŋ fɔ hɜ | ðə",
+      "optionText": "ðæt ɛɹi.ə wəz mʌt͡ʃ nɪɹə fɔ hə",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15386,7 +15298,7 @@
     },
     {
       "id": 1408,
-      "optionText": "wʊmn̩ geɪ̆v sɛɹə ən əfɪʃɫ͜ lɛtə fɹəm ðə vɛt || ðə lɛtəɹɪmplaɪ̆d̚ ðæt ði",
+      "optionText": "ɹənd mɔ tʊ hɜ laɪ̆kɪŋ ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15396,7 +15308,7 @@
     },
     {
       "id": 1409,
-      "optionText": "ænəmɫ̩ kʊd bi sʌfɹɪŋ fɹəm ə ɹɛː fɔm əv fʊt ənd maʊ̆θ dɪziz | wɪt͡ʃ wɑz",
+      "optionText": "ivn̩ səʊ̆ | ɒn hə fɜst mɔnɪŋ ʃi fɛlt stɹ̥ɛst ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15406,7 +15318,7 @@
     },
     {
       "id": 1410,
-      "optionText": "səpɹ̥aɪ̆zɪŋ | bɪkɒz nɔməlĭ ju wʊd əʊ̆nlĭ ɛkspɛkt̚ tʊ si ɪt ɪn ə dɒg ɔɹə gəʊ̆t ||",
+      "optionText": "ʃi eɪ̆t ə bəʊ̆ɫ əv pɔɹɪd͡ʒ |",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
@@ -15415,154 +15327,44 @@
       "questionId": 442
     },
     {
-      "id": 1411,
-      "optionText": "sɛɹə wəz ˌsɛntɪˈmɛntɫ̩ səʊ̆ ðɪs meɪ̆d hə fiɫ sɒɹĭ fə ðə bɪ̆utɪfɫ̩ bɜd || bɪfɔ",
+      "id": 1477,
+      "optionText": "t͡ʃɛkt həsɛɫf ɪn ðə mɪɹə",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
       "audioUrl": null,
       "feedback": null,
-      "questionId": 443
+      "questionId": 486
     },
     {
-      "id": 1412,
-      "optionText": "lɒŋ ðæt ɪt͡ʃĭ gus bɪgæn tʊ stɹ̥ʌt əɹaʊ̆nd̚ ði ɒfɪs laɪ̆k ə lunətɪk | wɪt͡ʃ meɪ̆d",
+      "id": 1478,
+      "optionText": "ɹænd wɒʃt hə feɪ̆s ɪn ə hʌɹĭ ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
       "audioUrl": null,
       "feedback": null,
-      "questionId": 444
+      "questionId": 487
     },
     {
-      "id": 1413,
-      "optionText": "ən ˌənˈsænɪtɹĭ mɛs || ðə gusɪz əʊ̆nə mɛɹĭ hæɹɪsn̩ kɛpt kɔlɪŋ kɒmə |",
+      "id": 1479,
+      "optionText": "ðɛn ʃi pʊt ɒn ə pl̥eɪ̆n jɛləʊ̆ dɹɛs ənd ə flis d͡ʒækɪt |",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
       "audioUrl": null,
       "feedback": null,
-      "questionId": 445
+      "questionId": 488
     },
     {
-      "id": 1414,
-      "optionText": "kɒmə | wɪt͡ʃ sɛɹə θɔt wəz ən ɒd̚ t͡ʃɔɪ̆s fɔɹə neɪ̆m || kɒmə wəz",
+      "id": 1480,
+      "optionText": "pɪkt ʌp hə kɪt ænd hɛdɪd fə wɜk ‖",
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
       "audioUrl": null,
       "feedback": null,
-      "questionId": 446
-    },
-    {
-      "id": 1415,
-      "optionText": "stɹ̥ɒŋ ænd çɪ̆ud͡ʒ | səʊ̆ ɪt wʊd teɪ̆k sʌm fɔs tʊ tɹ̥æp hə | bət sɛɹə hæd ə",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 447
-    },
-    {
-      "id": 1416,
-      "optionText": "dɪfɹɪnt aɪ̆ˈdi.ə || fɜst ʃi tɹ̥aɪ̆d̚ d͡ʒɛntlĭ stɹ̥əʊ̆kɪŋ ðə gusɪz ləʊ̆ə̆ bæk wɪð hə",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 448
-    },
-    {
-      "id": 1417,
-      "optionText": "pɑm | ðɛn ˈsɪŋɪŋ ə tɪ̆un tʊ hɜ || faɪ̆nlĭ | ʃi ədˈmɪˌnɪstəd iθə || həɹɛfəts",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 449
-    },
-    {
-      "id": 1418,
-      "optionText": "wə nɒt ˈfɪ̆utaɪ̆l || ɪn nəʊ̆ taɪ̆m | ðə gus bəgæn tʊ taɪ̆ə̆ | səʊ̆ sɛɹə wəz eɪ̆bɫ̩ tə həʊ̆ɫd",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 450
-    },
-    {
-      "id": 1419,
-      "optionText": "ɒntʊ kɒmə ɹænd gɪv hɜ ɹə ɹɪlæksɪŋ bɑθ || wʌns͜ sɛɹə hæd mænɪd͡ʒd̚ tʊ beɪ̆ð͜",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 451
-    },
-    {
-      "id": 1420,
-      "optionText": "ðə gus | ʃi waɪ̆pt həɹɒf wɪð ə klɒθ || ænd leɪ̆d hə ɹɒn hə ɹaɪ̆t saɪ̆d",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 452
-    },
-    {
-      "id": 1421,
-      "optionText": "ðɛn ʃɛɹə kənfɜmd̚ ðə vɛts ˌdaɪ̆.əgˈnəʊ̆sɪs || ɒɫməʊ̆st ɪˈmiˌdi.ə̆tlĭ | ʃi ɹɪmɛmbəd",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 453
-    },
-    {
-      "id": 1422,
-      "optionText": "ən ɪfɛktɪv tɹ̥itmɪnt ðæt ɹɪkwaɪ̆ə̆d hɜ tʊ mɛʒəɹaʊ̆t ə lɒt əv mɛdɪsɪn ||",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 454
-    },
-    {
-      "id": 1423,
-      "optionText": "ʃɛɹə wɔnd̚ ðæt ðɪs kɔs ə tɹ̥itmɪnt maɪ̆t bi ɪkspɛnsɪv || aɪ̆ðə",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 455
-    },
-    {
-      "id": 1424,
-      "optionText": "faɪ̆v ɔ sɪks taɪ̆mz ðə kɒst əv ˌpɛnɪˈsɪlɪn || aɪ̆ kɑnt ɪmæd͡ʒn̩ pe.ɪŋ səʊ̆ mʌt͡ʃ",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 456
-    },
-    {
-      "id": 1425,
-      "optionText": "bət ˈmɪsɪz hæɹɪsn̩ || ə mɪljəˈnɛː lɔɪ̆ə̆ || θɔt ɪt wəz ə fɛː pɹ̥aɪ̆s fɔɹə kçʊə̆",
-      "isCorrect": true,
-      "rhymeCategory": null,
-      "rhymingWordId": null,
-      "audioUrl": null,
-      "feedback": null,
-      "questionId": 457
+      "questionId": 489
     },
     {
       "id": 1430,

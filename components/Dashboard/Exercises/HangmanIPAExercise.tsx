@@ -23,9 +23,6 @@ import InstructionsBox from './InstructionsBox'
 import { BankHeading } from './bank'
 import { useExerciseDraft } from './useExerciseDraft'
 
-/** How long a completed word stays on screen before the next one loads. */
-const ADVANCE_DELAY_MS = 3000
-
 interface HangmanQuestion {
   id: number
   word: string
@@ -131,16 +128,11 @@ export const HangmanIPAExercise: React.FC<HangmanIPAExerciseProps> = ({
   const [isCompleted, setIsCompleted] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
-  /** True while a finished word is being held on screen before advancing. */
-  const [isHolding, setIsHolding] = useState(false)
   const [selectedSymbol, setSelectedSymbol] = useState<string | null>(null)
   const [completedQuestions, setCompletedQuestions] = useState<number[]>([])
   const { isOpen: isKeyboardOpen, onToggle: onToggleKeyboard } = useDisclosure()
   const [activeBlankIndex, setActiveBlankIndex] = useState<number | null>(null)
   const [pendingSymbol, setPendingSymbol] = useState<string | null>(null)
-  /** True when the learner paged (Previous/Next) onto a word they've already
-   *  finished: it stays on screen for review instead of auto-advancing. */
-  const [isReviewing, setIsReviewing] = useState(false)
   const [progressLoaded, setProgressLoaded] = useState(false)
 
   // Load hangman quiz data
@@ -255,15 +247,6 @@ export const HangmanIPAExercise: React.FC<HangmanIPAExerciseProps> = ({
       if (!quizData) return
       setUserAnswers(d.answers)
       setCompletedQuestions(d.completed)
-      // A finished word restored on screen stays put for review rather than
-      // auto-advancing under the learner.
-      const current = quizData.questions_data[d.questionIndex]
-      const answers = current ? d.answers[current.id] ?? [] : []
-      setIsReviewing(
-        !!current &&
-          answers.length === current.blanks &&
-          answers.every((a, i) => a === current.correctAnswer[i]),
-      )
       setCurrentQuestionIndex(d.questionIndex)
     },
   })
@@ -282,58 +265,24 @@ export const HangmanIPAExercise: React.FC<HangmanIPAExerciseProps> = ({
     [userAnswers],
   )
 
-  // Hold on a finished word before moving on, so the learner sees their
-  // completed transcription confirmed instead of it vanishing the instant the
-  // last symbol lands.
+  // A finished word stays on screen, marked correct, until the learner
+  // presses Next (or Finish on the last word), so they have time to look it
+  // over and replay the recording. Nothing advances on its own.
   useEffect(() => {
     if (!quizData) return
-
     const currentQuestion = quizData.questions_data[currentQuestionIndex]
-    if (!currentQuestion || !checkQuestionCompletion(currentQuestion)) {
-      setIsHolding(false)
-      // A reviewed word that's been edited is back in play, so finishing it
-      // again advances as usual.
-      setIsReviewing(false)
-      return
-    }
-
-    // Paged back onto a finished word: leave it on screen.
-    if (isReviewing) {
-      setIsHolding(false)
-      return
-    }
-
-    // Mark question as completed
-    if (!completedQuestions.includes(currentQuestion.id)) {
+    if (
+      currentQuestion &&
+      checkQuestionCompletion(currentQuestion) &&
+      !completedQuestions.includes(currentQuestion.id)
+    ) {
       setCompletedQuestions((prev) => [...prev, currentQuestion.id])
     }
-
-    // Move to next incomplete question
-    const nextQuestionIndex = quizData.questions_data.findIndex(
-      (question, index) =>
-        index > currentQuestionIndex &&
-        !completedQuestions.includes(question.id),
-    )
-
-    // Nothing left to advance to — the quiz-complete state takes over.
-    if (nextQuestionIndex === -1) {
-      setIsHolding(false)
-      return
-    }
-
-    setIsHolding(true)
-    const timer = setTimeout(() => {
-      setIsHolding(false)
-      setCurrentQuestionIndex(nextQuestionIndex)
-    }, ADVANCE_DELAY_MS)
-    return () => clearTimeout(timer)
   }, [
-    userAnswers,
     currentQuestionIndex,
     quizData,
     completedQuestions,
     checkQuestionCompletion,
-    isReviewing,
   ])
 
   // Pre-select the first empty blank of each word, so a symbol chosen from
@@ -470,10 +419,8 @@ export const HangmanIPAExercise: React.FC<HangmanIPAExerciseProps> = ({
     if (!quizData) return
     const target = quizData.questions_data[index]
     if (!target) return
-    setIsHolding(false)
     setSelectedSymbol(null)
     setPendingSymbol(null)
-    setIsReviewing(checkQuestionCompletion(target))
     setCurrentQuestionIndex(index)
   }
 
@@ -484,15 +431,12 @@ export const HangmanIPAExercise: React.FC<HangmanIPAExerciseProps> = ({
   }
 
   const currentQuestion = quizData.questions_data[currentQuestionIndex]
-  const remainingQuestions = quizData.questions_data.filter(
-    (q) => !completedQuestions.includes(q.id),
-  )
   const isCurrentQuestionComplete = currentQuestion
     ? checkQuestionCompletion(currentQuestion)
     : false
   const isLastQuestion =
     currentQuestionIndex === quizData.questions_data.length - 1
-  const showAsCorrect = isHolding || (isReviewing && isCurrentQuestionComplete)
+  const showAsCorrect = isCurrentQuestionComplete
 
   return (
     <VStack spacing={4} align="stretch" maxW="1000px" mx="auto" p={4}>
@@ -597,201 +541,196 @@ export const HangmanIPAExercise: React.FC<HangmanIPAExerciseProps> = ({
         </Box>
       </Collapse>
 
-      {/* Current Question. Stays on screen through the hold so the finished
-          transcription is visible before the next word replaces it. */}
-      {currentQuestion &&
-        (!isCurrentQuestionComplete || isHolding || isReviewing) && (
-          <Box
-            border="2px solid"
-            borderColor={showAsCorrect ? 'green.500' : 'brand.iris'}
-            borderRadius="lg"
-            p={6}
-            bg={showAsCorrect ? 'surface.correct' : 'surface.card'}
-            transition="background-color 0.2s ease, border-color 0.2s ease"
-          >
-            {showAsCorrect && (
-              <Text fontSize="sm" fontWeight="bold" color="green.700" mb={2}>
-                Correct
-              </Text>
+      {/* Current Question. A finished word stays on screen until Next. */}
+      {currentQuestion && (
+        <Box
+          border="2px solid"
+          borderColor={showAsCorrect ? 'green.500' : 'brand.iris'}
+          borderRadius="lg"
+          p={6}
+          bg={showAsCorrect ? 'surface.correct' : 'surface.card'}
+          transition="background-color 0.2s ease, border-color 0.2s ease"
+        >
+          {showAsCorrect && (
+            <Text fontSize="sm" fontWeight="bold" color="green.700" mb={2}>
+              Correct
+            </Text>
+          )}
+          <Flex align="center" gap={3} mb={2}>
+            <Text fontSize="xl" fontWeight="bold">
+              &ldquo;{currentQuestion.word}&rdquo;
+            </Text>
+            {currentQuestion.audioUrl && (
+              <Button
+                size="sm"
+                leftIcon={<MdPlayArrow />}
+                onClick={() =>
+                  new Audio(currentQuestion.audioUrl).play().catch(() => {})
+                }
+              >
+                Play Audio
+              </Button>
             )}
-            <Flex align="center" gap={3} mb={2}>
-              <Text fontSize="xl" fontWeight="bold">
-                &ldquo;{currentQuestion.word}&rdquo;
-              </Text>
-              {currentQuestion.audioUrl && (
-                <Button
-                  size="sm"
-                  leftIcon={<MdPlayArrow />}
-                  onClick={() =>
-                    new Audio(currentQuestion.audioUrl).play().catch(() => {})
-                  }
-                >
-                  Play Audio
-                </Button>
-              )}
-            </Flex>
+          </Flex>
 
-            {/* Blank spaces */}
-            {/* Vertical padding leaves room for marks printed above or below
+          {/* Blank spaces */}
+          {/* Vertical padding leaves room for marks printed above or below
               a blank. */}
-            <Flex gap={2} align="center" py={4} mb={3}>
-              {Array.from(
-                { length: currentQuestion.blanks },
-                (_, blankIndex) => {
-                  const userAnswer = userAnswers[currentQuestion.id] || []
-                  const isCorrect =
-                    userAnswer[blankIndex] ===
-                    currentQuestion.correctAnswer[blankIndex]
-                  const hasAnswer = userAnswer[blankIndex] !== ''
+          <Flex gap={2} align="center" py={4} mb={3}>
+            {Array.from({ length: currentQuestion.blanks }, (_, blankIndex) => {
+              const userAnswer = userAnswers[currentQuestion.id] || []
+              const isCorrect =
+                userAnswer[blankIndex] ===
+                currentQuestion.correctAnswer[blankIndex]
+              const hasAnswer = userAnswer[blankIndex] !== ''
 
-                  const isActiveBlank = activeBlankIndex === blankIndex
-                  const displaySymbol =
-                    isActiveBlank && pendingSymbol
-                      ? pendingSymbol
-                      : userAnswer[blankIndex]
+              const isActiveBlank = activeBlankIndex === blankIndex
+              const displaySymbol =
+                isActiveBlank && pendingSymbol
+                  ? pendingSymbol
+                  : userAnswer[blankIndex]
 
-                  // Stress marks and syllable breaks are given to the learner
-                  // rather than filled in, so they render as plain text between
-                  // the blanks and are not clickable.
-                  const marker = currentQuestion.markers?.[String(blankIndex)]
-                  const diacriticKind =
-                    currentQuestion.diacritics?.[String(blankIndex)]
-                  const diacritic = diacriticKind
-                    ? DIACRITIC_DISPLAY[diacriticKind]
-                    : undefined
+              // Stress marks and syllable breaks are given to the learner
+              // rather than filled in, so they render as plain text between
+              // the blanks and are not clickable.
+              const marker = currentQuestion.markers?.[String(blankIndex)]
+              const diacriticKind =
+                currentQuestion.diacritics?.[String(blankIndex)]
+              const diacritic = diacriticKind
+                ? DIACRITIC_DISPLAY[diacriticKind]
+                : undefined
 
-                  return (
-                    <Fragment key={blankIndex}>
-                      {marker && (
-                        <Text
-                          fontFamily="ipa"
-                          className="ipa-text"
-                          fontSize="lg"
-                          fontWeight="semibold"
-                          color="text.muted"
-                          aria-label={
-                            marker === '.'
-                              ? 'syllable break'
-                              : marker === 'ˈ'
-                              ? 'primary stress'
-                              : marker === 'ˌ'
-                              ? 'secondary stress'
-                              : marker
-                          }
-                        >
-                          {marker}
-                        </Text>
-                      )}
-                      <Box
-                        minW="50px"
-                        h="50px"
-                        border="2px solid"
-                        borderColor={
-                          hasAnswer
-                            ? isCorrect
-                              ? 'green.500'
-                              : 'red.500'
-                            : isActiveBlank
-                            ? 'blue.500'
-                            : selectedSymbol
-                            ? 'brand.iris'
-                            : 'gray.300'
-                        }
-                        borderRadius="md"
-                        display="flex"
-                        alignItems="center"
-                        justifyContent="center"
-                        cursor="pointer"
-                        bg={
-                          isActiveBlank
-                            ? 'blue.50'
-                            : hasAnswer
-                            ? 'gray.50'
-                            : 'white'
-                        }
-                        onClick={() =>
-                          handleBlankClick(currentQuestion.id, blankIndex)
-                        }
-                        onDoubleClick={() =>
-                          handleClearBlank(currentQuestion.id, blankIndex)
-                        }
-                        _hover={{
-                          bg: 'gray.100',
-                          borderColor: 'brand.iris',
-                        }}
-                        transition="all 0.2s"
-                        position="relative"
-                        aria-label={
-                          diacritic
-                            ? `blank ${blankIndex + 1}, ${diacritic.label}`
-                            : undefined
+              return (
+                <Fragment key={blankIndex}>
+                  {marker && (
+                    <Text
+                      fontFamily="ipa"
+                      className="ipa-text"
+                      fontSize="lg"
+                      fontWeight="semibold"
+                      color="text.muted"
+                      aria-label={
+                        marker === '.'
+                          ? 'syllable break'
+                          : marker === 'ˈ'
+                          ? 'primary stress'
+                          : marker === 'ˌ'
+                          ? 'secondary stress'
+                          : marker
+                      }
+                    >
+                      {marker}
+                    </Text>
+                  )}
+                  <Box
+                    minW="50px"
+                    h="50px"
+                    border="2px solid"
+                    borderColor={
+                      hasAnswer
+                        ? isCorrect
+                          ? 'green.500'
+                          : 'red.500'
+                        : isActiveBlank
+                        ? 'blue.500'
+                        : selectedSymbol
+                        ? 'brand.iris'
+                        : 'gray.300'
+                    }
+                    borderRadius="md"
+                    display="flex"
+                    alignItems="center"
+                    justifyContent="center"
+                    cursor="pointer"
+                    bg={
+                      isActiveBlank
+                        ? 'blue.50'
+                        : hasAnswer
+                        ? 'gray.50'
+                        : 'white'
+                    }
+                    onClick={() =>
+                      handleBlankClick(currentQuestion.id, blankIndex)
+                    }
+                    onDoubleClick={() =>
+                      handleClearBlank(currentQuestion.id, blankIndex)
+                    }
+                    _hover={{
+                      bg: 'gray.100',
+                      borderColor: 'brand.iris',
+                    }}
+                    transition="all 0.2s"
+                    position="relative"
+                    aria-label={
+                      diacritic
+                        ? `blank ${blankIndex + 1}, ${diacritic.label}`
+                        : undefined
+                    }
+                  >
+                    {diacritic && (
+                      <Text
+                        aria-hidden
+                        position="absolute"
+                        left="50%"
+                        transform="translateX(-50%)"
+                        {...(diacritic.above
+                          ? { bottom: '100%', mb: '-6px' }
+                          : { top: '100%', mt: '-14px' })}
+                        fontFamily="ipa"
+                        className="ipa-text"
+                        fontSize="2xl"
+                        fontWeight="bold"
+                        lineHeight="1"
+                        color="text.primary"
+                        pointerEvents="none"
+                      >
+                        {diacritic.mark}
+                      </Text>
+                    )}
+                    {displaySymbol ? (
+                      <Text
+                        fontSize="lg"
+                        fontWeight="semibold"
+                        fontFamily="ipa"
+                        color={
+                          isActiveBlank && pendingSymbol ? 'blue.600' : 'black'
                         }
                       >
-                        {diacritic && (
-                          <Text
-                            aria-hidden
-                            position="absolute"
-                            left="50%"
-                            transform="translateX(-50%)"
-                            {...(diacritic.above
-                              ? { bottom: '100%', mb: '-6px' }
-                              : { top: '100%', mt: '-14px' })}
-                            fontFamily="ipa"
-                            className="ipa-text"
-                            fontSize="2xl"
-                            fontWeight="bold"
-                            lineHeight="1"
-                            color="text.primary"
-                            pointerEvents="none"
-                          >
-                            {diacritic.mark}
-                          </Text>
-                        )}
-                        {displaySymbol ? (
-                          <Text
-                            fontSize="lg"
-                            fontWeight="semibold"
-                            fontFamily="ipa"
-                            color={
-                              isActiveBlank && pendingSymbol
-                                ? 'blue.600'
-                                : 'black'
-                            }
-                          >
-                            {displaySymbol}
-                          </Text>
-                        ) : (
-                          <Text color="gray.400" fontSize="sm">
-                            _
-                          </Text>
-                        )}
-                      </Box>
-                    </Fragment>
-                  )
-                },
-              )}
-            </Flex>
-          </Box>
-        )}
+                        {displaySymbol}
+                      </Text>
+                    ) : (
+                      <Text color="gray.400" fontSize="sm">
+                        _
+                      </Text>
+                    )}
+                  </Box>
+                </Fragment>
+              )
+            })}
+          </Flex>
+        </Box>
+      )}
 
-      {/* Brief per-question feedback while mid-quiz (the lesson-level
-          celebration handles the final completion across all quiz types). */}
-      {isCurrentQuestionComplete &&
-        !isReviewing &&
-        remainingQuestions.length > 0 && (
-          <Box
-            border="1px solid"
-            borderColor="green.300"
-            borderRadius="lg"
-            p={3}
-            bg="green.50"
-            textAlign="center"
-          >
-            <Text fontSize="sm" fontWeight="bold" color="green.800">
-              ✓ Correct! Moving to next question…
-            </Text>
-          </Box>
-        )}
+      {/* Per-word feedback, pointing at the button that moves on (the
+          lesson-level celebration handles completing the whole exercise). */}
+      {isCurrentQuestionComplete && !isCompleted && (
+        <Box
+          border="1px solid"
+          borderColor="green.300"
+          borderRadius="lg"
+          p={3}
+          bg="green.50"
+          textAlign="center"
+        >
+          <Text fontSize="sm" fontWeight="bold" color="green.800">
+            {isLastQuestion
+              ? isQuizValid
+                ? '✓ Correct! Click the check mark below to finish.'
+                : '✓ Correct! Some earlier words are still unfinished.'
+              : '✓ Correct! Click the arrow below when you’re ready for the next word.'}
+          </Text>
+        </Box>
+      )}
 
       <QuizNavigation
         currentQuestion={currentQuestionIndex + 1}

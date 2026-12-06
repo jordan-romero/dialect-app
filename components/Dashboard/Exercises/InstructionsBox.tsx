@@ -19,7 +19,8 @@ import { renderRich } from './UnderlineMarkup'
 // Pass `text` (authored content) or `children` (wording built in code).
 // Authored text keeps its nuance:
 //   **bold**, _italic_, {underline}      (renderRich)
-//   [label](https://…)                   a link
+//   [label](https://…)                   a link (the label can be styled,
+//                                        e.g. [_Title_ from Module 13](…))
 //   lines starting "1. ", "2. " …        a numbered list
 //   blank line                           a new paragraph
 //   a paragraph starting "Keep in mind:" or "Extra challenge:" shows as a
@@ -49,7 +50,7 @@ export const renderInstructionText = (text: string): React.ReactNode =>
         textDecoration="underline"
         fontWeight="semibold"
       >
-        {m[1]}
+        {renderRich(m[1])}
       </Link>
     ) : (
       <React.Fragment key={i}>{renderRich(part)}</React.Fragment>

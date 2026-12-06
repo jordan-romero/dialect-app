@@ -33,6 +33,7 @@ import {
   useMicPermission,
   isPermissionError,
   MIC_BLOCKED_TEXT,
+  MIC_SKIP_TEXT,
 } from './useMicPermission'
 
 /**
@@ -172,10 +173,11 @@ export const RepeatAfterMeExercise: React.FC<Props> = ({
         mic.markDenied()
         return
       }
+      mic.markFailed()
       toast({
         title: 'Microphone unavailable',
         description:
-          'Allow microphone access to record yourself — each sentence needs a recording before you can move on.',
+          'Your microphone could not be used. You can continue without recording.',
         status: 'warning',
         duration: 4000,
         isClosable: true,
@@ -374,6 +376,12 @@ export const RepeatAfterMeExercise: React.FC<Props> = ({
         )}
       </HStack>
 
+      {mic.cannotRecord && !recordings[index] && (
+        <Text fontSize="sm" color="text.muted">
+          {MIC_SKIP_TEXT}
+        </Text>
+      )}
+
       {recordings[index] && (
         <Box>
           <Text fontSize="sm" fontWeight="bold" mb={1}>
@@ -399,15 +407,17 @@ export const RepeatAfterMeExercise: React.FC<Props> = ({
         onPrevious={goPrev}
         onNext={goNext}
         onFinish={handleFinish}
-        // Each item must be recorded before moving on. Finishing the last one
-        // marks it complete, which unlocks free review navigation.
-        isNextDisabled={isLoading || isRecording || !recordings[index]}
+        // Each item must be recorded before moving on, unless the learner
+        // can't record (microphone blocked or missing): it's practice, so that
+        // never strands them. Finishing the last one marks it complete, which
+        // unlocks free review navigation.
+        isNextDisabled={
+          isLoading || isRecording || (!recordings[index] && !mic.cannotRecord)
+        }
         isCompleted={isCompleted}
         disabledReason={
           isRecording
             ? 'Stop recording to continue'
-            : mic.isBlocked
-            ? 'Allow microphone access to record yourself and continue'
             : 'Record yourself to continue'
         }
       />

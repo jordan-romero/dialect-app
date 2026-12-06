@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/router'
 import CourseSideBar from './CourseSideBar'
 import { Course, Lesson } from './courseTypes'
@@ -11,6 +11,9 @@ import {
   Box,
   Button,
   Icon,
+  IconButton,
+  Text,
+  Tooltip,
   Drawer,
   DrawerOverlay,
   DrawerContent,
@@ -18,12 +21,44 @@ import {
   DrawerCloseButton,
   useDisclosure,
 } from '@chakra-ui/react'
-import { FiList } from 'react-icons/fi'
+import { FiList, FiChevronsLeft, FiChevronsRight } from 'react-icons/fi'
 import LessonContainerV3 from '../Lesson/LessonContainerV3'
 import { SidebarSkeleton, LessonSkeleton } from './CourseSkeleton'
 
+// How long the pointer rests on the folded sidebar before it slides out, so
+// passing over it on the way somewhere else doesn't flash it open.
+const SIDEBAR_HOVER_DELAY_MS = 150
+
 const CourseContainer = () => {
   const router = useRouter()
+  // Desktop lesson sidebar: open on every visit. Folded, it's a slim rail
+  // that slides the list out over the lesson while the pointer is on it.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [sidebarPeek, setSidebarPeek] = useState(false)
+  const peekTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const clearPeekTimer = () => {
+    if (peekTimer.current) clearTimeout(peekTimer.current)
+    peekTimer.current = null
+  }
+  useEffect(() => clearPeekTimer, [])
+  const onSidebarEnter = () => {
+    if (!sidebarCollapsed) return
+    clearPeekTimer()
+    peekTimer.current = setTimeout(
+      () => setSidebarPeek(true),
+      SIDEBAR_HOVER_DELAY_MS,
+    )
+  }
+  const onSidebarLeave = () => {
+    clearPeekTimer()
+    setSidebarPeek(false)
+  }
+  const toggleSidebar = () => {
+    clearPeekTimer()
+    setSidebarPeek(false)
+    setSidebarCollapsed((c) => !c)
+  }
+  const sidebarShown = !sidebarCollapsed || sidebarPeek
   const [courses, setCourses] = useState<Course[] | null>(null)
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null)
   const [lessonProgress, setLessonProgress] = useState<{
@@ -239,14 +274,88 @@ const CourseContainer = () => {
   return (
     <>
       <Flex w="100%" h="100%">
-        {/* Desktop: fixed lesson sidebar. Hidden on mobile/tablet. */}
+        {/* Desktop: lesson sidebar that folds down to a slim rail to give
+            the lesson the full width; hovering the rail slides it back out
+            over the lesson. Hidden on mobile/tablet (drawer). */}
         <Box
           display={{ base: 'none', lg: 'block' }}
-          w="300px"
+          position="relative"
+          w={sidebarCollapsed ? '48px' : '300px'}
+          transition="width 0.2s ease"
           h="100%"
           flexShrink={0}
+          zIndex={sidebarPeek ? 20 : undefined}
+          onMouseEnter={onSidebarEnter}
+          onMouseLeave={onSidebarLeave}
         >
-          {sidebar}
+          <Flex
+            direction="column"
+            position="absolute"
+            top={0}
+            left={0}
+            bottom={0}
+            w={sidebarShown ? '300px' : '48px'}
+            transition="width 0.2s ease, box-shadow 0.2s ease"
+            overflow="hidden"
+            bg="surface.card"
+            borderRight="1px solid"
+            borderColor="border.subtle"
+            boxShadow={
+              sidebarPeek ? '8px 0 24px rgba(15, 23, 42, 0.12)' : 'none'
+            }
+          >
+            <Flex
+              align="center"
+              justify={sidebarShown ? 'space-between' : 'center'}
+              pl={sidebarShown ? 6 : 0}
+              pr={sidebarShown ? 2 : 0}
+              pt={2}
+              flexShrink={0}
+            >
+              {sidebarShown && (
+                <Text
+                  fontSize="xs"
+                  fontWeight="bold"
+                  letterSpacing="0.08em"
+                  textTransform="uppercase"
+                  color="text.muted"
+                  whiteSpace="nowrap"
+                >
+                  Course outline
+                </Text>
+              )}
+              <Tooltip
+                label={sidebarCollapsed ? 'Keep lessons open' : 'Hide lessons'}
+                placement="right"
+                openDelay={300}
+              >
+                <IconButton
+                  aria-label={
+                    sidebarCollapsed ? 'Keep lessons open' : 'Hide lessons'
+                  }
+                  aria-expanded={sidebarShown}
+                  icon={
+                    <Icon
+                      as={sidebarCollapsed ? FiChevronsRight : FiChevronsLeft}
+                    />
+                  }
+                  size="sm"
+                  variant="ghost"
+                  onClick={toggleSidebar}
+                />
+              </Tooltip>
+            </Flex>
+            {/* Kept mounted while folded so the open phases stay open. Its
+                own right border is dropped; the panel above draws it. */}
+            <Box
+              flex="1"
+              minH={0}
+              display={sidebarShown ? 'block' : 'none'}
+              sx={{ '& > div': { borderRight: 'none' } }}
+            >
+              {sidebar}
+            </Box>
+          </Flex>
         </Box>
 
         <Flex direction="column" flex="1" minW={0} h="100%">

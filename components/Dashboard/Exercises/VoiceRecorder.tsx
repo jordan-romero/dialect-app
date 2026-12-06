@@ -13,6 +13,7 @@ import {
   useMicPermission,
   isPermissionError,
   MIC_BLOCKED_TEXT,
+  MIC_SKIP_TEXT,
 } from './useMicPermission'
 import { useUnsavedWork } from './useExerciseDraft'
 
@@ -27,12 +28,18 @@ interface VoiceRecorderProps {
   isDisabled?: boolean
   /** A recording was made in an earlier visit; it isn't kept, but say so. */
   wasRecorded?: boolean
+  /**
+   * Called when the learner can't record (microphone blocked or missing), so
+   * the parent can let them continue without a recording.
+   */
+  onCannotRecord?: () => void
 }
 
 const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
   onRecordedChange,
   isDisabled,
   wasRecorded,
+  onCannotRecord,
 }) => {
   const [isRecording, setIsRecording] = useState(false)
   const [url, setUrl] = useState<string | null>(null)
@@ -43,6 +50,14 @@ const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
   const mic = useMicPermission()
   // Recordings are never kept, so one on screen is work a reload would lose.
   useUnsavedWork(!isDisabled && (isRecording || !!url))
+
+  // Recording is practice: once the mic is blocked or missing, let the
+  // parent unlock Next. The ref keeps an inline callback from re-firing this.
+  const onCannotRecordRef = useRef(onCannotRecord)
+  onCannotRecordRef.current = onCannotRecord
+  useEffect(() => {
+    if (mic.cannotRecord && !isDisabled) onCannotRecordRef.current?.()
+  }, [mic.cannotRecord, isDisabled])
 
   // Stop the mic and free the blob when the control goes away.
   useEffect(
@@ -82,10 +97,11 @@ const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
         mic.markDenied()
         return
       }
+      mic.markFailed()
       toast({
         title: 'Microphone unavailable',
         description:
-          'Allow microphone access in your browser to record yourself.',
+          'Your microphone could not be used. You can continue without recording.',
         status: 'warning',
         duration: 4000,
         isClosable: true,
@@ -137,6 +153,11 @@ const VoiceRecorder: React.FC<VoiceRecorderProps> = ({
           </Badge>
         )}
       </HStack>
+      {mic.cannotRecord && !url && (
+        <Text fontSize="sm" color="text.muted" mt={2}>
+          {MIC_SKIP_TEXT}
+        </Text>
+      )}
       {url && (
         <Box mt={3}>
           <Text fontSize="sm" fontWeight="bold" mb={1}>

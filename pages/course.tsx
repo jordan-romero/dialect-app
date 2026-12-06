@@ -115,7 +115,7 @@ const SectionHeading = ({
 const PrimaryCta = ({ children }: { children: React.ReactNode }) => (
   <Button
     as={NextLink}
-    href="/#early-access"
+    href="/contact"
     size="lg"
     h="56px"
     px={8}
