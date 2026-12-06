@@ -785,7 +785,7 @@
       "id": 9,
       "name": "Expanded Lexical Sets",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/2.+Why+the+IPA%3F/2A+-+Expanded+Lexical+Sets.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2026-12/2A%20-%20Expanded%20Lexical%20Sets.pdf",
       "courseId": null,
       "lessonId": 2,
       "order": 1
@@ -900,21 +900,21 @@
     },
     {
       "id": 24,
-      "name": "Dialect Audio/Video Collections",
+      "name": "Dialect Audio & Video Collections",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/12.+Gathering+Resources/12C+-+Dialect+Audio_Video+Collections.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/12.%20Gathering%20Resources/2026-12/12D%20-%20Dialect%20Audio%20%26%20Video%20Collections.pdf",
       "courseId": null,
       "lessonId": 17,
-      "order": 2
+      "order": 3
     },
     {
       "id": 25,
       "name": "Resource Quality Examples",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/12.+Gathering+Resources/12D+-+Resource+Quality+Examples.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/12.%20Gathering%20Resources/2026-12/12C%20-%20Resource%20Quality%20Examples.pdf",
       "courseId": null,
       "lessonId": 17,
-      "order": 3
+      "order": 2
     },
     {
       "id": 26,
@@ -956,7 +956,7 @@
       "id": 30,
       "name": "British RP Resource Links",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/15.%20Prosody%20of%20the%20Dialect/15A%20-%20British%20RP%20Resource%20Links.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/15.%20Prosody%20of%20the%20Dialect/2026-12/15A%20-%20British%20RP%20Resource%20Links.pdf",
       "courseId": null,
       "lessonId": 20,
       "order": 0
@@ -983,7 +983,7 @@
       "id": 33,
       "name": "Marking the Prosody",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/15.%20Prosody%20of%20the%20Dialect/15C%20-%20Marking%20the%20Prosody.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/15.%20Prosody%20of%20the%20Dialect/2026-12/15C%20-%20Marking%20the%20Prosody.pdf",
       "courseId": null,
       "lessonId": 20,
       "order": 3
@@ -1001,7 +1001,7 @@
       "id": 35,
       "name": "British RP Lexical Chart",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/16A%20-%20British%20RP%20Lexical%20Chart.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/16.%20Dialect%20Transcription%20in%20Action/2026-12/16A%20-%20British%20RP%20Lexical%20Chart.pdf",
       "courseId": null,
       "lessonId": 23,
       "order": 0
@@ -1019,16 +1019,16 @@
       "id": 38,
       "name": "Self-Tape",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/18A%20-%20Self-Tape.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/2026-12/18C%20-%20Self-Tape.pdf",
       "courseId": null,
       "lessonId": 22,
-      "order": 0
+      "order": 2
     },
     {
       "id": 39,
       "name": "Deciding Your Next Dialect",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/18B%20-%20Deciding%20Your%20Next%20Dialect.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/2026-12/18B%20-%20Deciding%20Your%20Next%20Dialect.pdf",
       "courseId": null,
       "lessonId": 22,
       "order": 1
@@ -1037,16 +1037,16 @@
       "id": 40,
       "name": "Steps to Learn a New Dialect or Accent",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/18C%20-%20Steps%20to%20Learn%20a%20New%20Dialect%20or%20Accent.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/2026-12/18A%20-%20Steps%20to%20Learn%20a%20New%20Dialect%20or%20Accent.pdf",
       "courseId": null,
       "lessonId": 22,
-      "order": 2
+      "order": 0
     },
     {
       "id": 41,
       "name": "Dialects and Accents Resource List",
       "type": "pdf",
-      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/18D%20-%20Dialects%20and%20Accents%20Resource%20List.pdf",
+      "url": "https://acting-accents.s3.amazonaws.com/18.%20Performance%20Implementation/2026-12/18D%20-%20Dialects%20and%20Accents%20Resource%20List.pdf",
       "courseId": null,
       "lessonId": 22,
       "order": 3
@@ -4398,7 +4398,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.1.mp3"
     },
     {
       "id": 471,
@@ -4406,7 +4406,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.2.mp3"
     },
     {
       "id": 472,
@@ -4414,7 +4414,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.3.mp3"
     },
     {
       "id": 473,
@@ -4422,7 +4422,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.4.mp3"
     },
     {
       "id": 474,
@@ -4430,7 +4430,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.5.mp3"
     },
     {
       "id": 475,
@@ -4438,7 +4438,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.6.mp3"
     },
     {
       "id": 476,
@@ -4446,7 +4446,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.7.mp3"
     },
     {
       "id": 477,
@@ -4454,7 +4454,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.8.mp3"
     },
     {
       "id": 478,
@@ -4462,7 +4462,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.9.mp3"
     },
     {
       "id": 479,
@@ -4470,7 +4470,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.10.mp3"
     },
     {
       "id": 480,
@@ -4478,7 +4478,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.11.mp3"
     },
     {
       "id": 481,
@@ -4486,7 +4486,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.12.mp3"
     },
     {
       "id": 482,
@@ -4494,7 +4494,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.13.mp3"
     },
     {
       "id": 483,
@@ -4502,7 +4502,7 @@
       "questionType": "shortAnswer",
       "quizId": 45,
       "categories": [],
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/17.%20Transcription%20Transformation/17A.Audio/17.14.mp3"
     },
     {
       "id": 484,
@@ -6100,7 +6100,7 @@
       "isCorrect": true,
       "rhymeCategory": null,
       "rhymingWordId": null,
-      "audioUrl": "https://acting-accents.s3.amazonaws.com/4.%20Rethinking%20Speech/4B.Audio/4B.2.mp3",
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/4.%20Rethinking%20Speech/4B.Audio/4B.2.v2.mp3",
       "feedback": null,
       "questionId": 6
     },
@@ -14752,7 +14752,7 @@
       "feedback": null,
       "rhymeCategory": null,
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Nuclear.mp3"
     },
     {
       "id": 1277,
@@ -14762,7 +14762,7 @@
       "feedback": null,
       "rhymeCategory": null,
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Liar.mp3"
     },
     {
       "id": 1278,
@@ -14772,7 +14772,7 @@
       "feedback": null,
       "rhymeCategory": null,
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Drier.mp3"
     },
     {
       "id": 1279,
@@ -14792,7 +14792,7 @@
       "feedback": null,
       "rhymeCategory": "Bared",
       "rhymingWordId": null,
-      "audioUrl": null
+      "audioUrl": "https://acting-accents.s3.amazonaws.com/2.%20Why%20the%20IPA%3F/2B%20-%20Rhyming%20Words/Paired.mp3"
     },
     {
       "id": 1281,
