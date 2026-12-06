@@ -36,6 +36,9 @@ interface ShortAnswerQuizProps {
 const isRecordPrompt = (text: string) =>
   /\bmimic the exact sounds\b/i.test(text)
 const RECORDED_ANSWER = '(recorded)'
+// Stands in when the learner can't record (microphone blocked or missing):
+// recording is practice, so it never stops them moving on.
+const SKIPPED_RECORDING_ANSWER = '(skipped: no microphone)'
 
 // Quizzes whose "Extra challenge:" is for after the last line (Module 14's
 // Comma: carry on past line 11), so it only appears on the last question.
@@ -427,7 +430,18 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
                   {isRecordPrompt(option.optionText) ? (
                     <VoiceRecorder
                       isDisabled={isCompleted}
-                      wasRecorded={!!answers[currentQuestion.id]?.[option.id]}
+                      wasRecorded={
+                        answers[currentQuestion.id]?.[option.id] ===
+                        RECORDED_ANSWER
+                      }
+                      onCannotRecord={() => {
+                        if (!answers[currentQuestion.id]?.[option.id])
+                          handleAnswerChange(
+                            currentQuestion.id,
+                            option.id,
+                            SKIPPED_RECORDING_ANSWER,
+                          )
+                      }}
                       onRecordedChange={(has) =>
                         handleAnswerChange(
                           currentQuestion.id,
