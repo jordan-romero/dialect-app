@@ -37,6 +37,17 @@ const isRecordPrompt = (text: string) =>
   /\bmimic the exact sounds\b/i.test(text)
 const RECORDED_ANSWER = '(recorded)'
 
+// Quizzes whose "Extra challenge:" is for after the last line (Module 14's
+// Comma: carry on past line 11), so it only appears on the last question.
+// Hamlet's (quiz 45) says to print the PDF and work by hand first, so it
+// stays up throughout.
+const QUIZ_IDS_EXTRA_CHALLENGE_AT_END = new Set([43])
+const withoutExtraChallenge = (text: string) =>
+  text
+    .split('\n\n')
+    .filter((para) => !para.trim().startsWith('Extra challenge:'))
+    .join('\n\n')
+
 const UNCONNECTED_MARKER = ' — unconnected '
 // An answer's text may carry a note on the lines after it ("…|*" then
 // "*Note: …"): the first line is the answer, the rest show as its footnote.
@@ -326,7 +337,16 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
         <Box>
           {/* Wording is authored in the content; callouts ("Keep in mind:",
               "Extra challenge:"), links and numbered steps come with it. */}
-          <InstructionsBox text={currentQuiz?.instructions} mb={4} />
+          <InstructionsBox
+            text={
+              currentQuiz &&
+              QUIZ_IDS_EXTRA_CHALLENGE_AT_END.has(currentQuiz.id) &&
+              currentQuestionIndex < currentQuiz.questions.length - 1
+                ? withoutExtraChallenge(currentQuiz.instructions ?? '')
+                : currentQuiz?.instructions
+            }
+            mb={4}
+          />
           {/* Reveal-the-sentence questions (Speaking Without Consonants) are
               answered in plain English, so there's no IPA keyboard. */}
           {!isPlainEnglish && (
