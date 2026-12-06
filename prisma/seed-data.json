@@ -1247,7 +1247,7 @@
       "quizType": "shortAnswer",
       "order": 2,
       "isCompleted": false,
-      "instructions": "Transcribe the following words into the IPA using the provided IPA keyboard. Click the word to hear it pronounced. Once you’re done, click “reveal answer.”"
+      "instructions": "Transcribe the following words into the IPA using the provided IPA keyboard. Click the “Play Audio” button to hear the target word pronounced. Once you’re done, click “reveal answer.”"
     },
     {
       "id": 26,

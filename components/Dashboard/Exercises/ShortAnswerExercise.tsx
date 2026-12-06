@@ -381,7 +381,7 @@ const ShortAnswerQuiz: React.FC<ShortAnswerQuizProps> = ({
                     >
                       {isPlainEnglish
                         ? `Play Sentence ${currentQuestionIndex + 1}`
-                        : 'Play Question Audio'}
+                        : 'Play Audio'}
                     </Button>
                   )}
                 </>
