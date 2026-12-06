@@ -7,7 +7,8 @@ import React, {
   useState,
 } from 'react'
 import { createPortal } from 'react-dom'
-import { Box, Flex, Text, IconButton, Icon } from '@chakra-ui/react'
+import { Box, Button, Flex, Text, IconButton, Icon } from '@chakra-ui/react'
+import { InfoOutlineIcon } from '@chakra-ui/icons'
 import { keyframes } from '@emotion/react'
 import {
   MdClose,
@@ -33,6 +34,9 @@ type IpaKeyboardContextValue = {
   isOpen: boolean
   open: () => void
   close: () => void
+  // Closes without counting as the learner dismissing it, so the next IPA
+  // field they focus still opens it (used when leaving a typing exercise).
+  hide: () => void
   toggle: () => void
   // Lets a screen turn the focus-triggered auto-open off (see useIpaAutoOpen).
   setAutoOpen: (enabled: boolean) => void
@@ -42,6 +46,7 @@ const IpaKeyboardContext = createContext<IpaKeyboardContextValue>({
   isOpen: false,
   open: () => {},
   close: () => {},
+  hide: () => {},
   toggle: () => {},
   setAutoOpen: () => {},
 })
@@ -143,6 +148,7 @@ export const IpaKeyboardProvider = ({
   const [size, setSize] = useState({ w: DEFAULT_W, h: DEFAULT_H })
   // Zoom applied to the keyboard so all of it fits the window.
   const [zoom, setZoom] = useState(1)
+  const [showInstructions, setShowInstructions] = useState(false)
   const bodyRef = useRef<HTMLDivElement | null>(null)
   const layoutRef = useRef<HTMLDivElement | null>(null)
   // Once the user explicitly closes it, don't auto-reopen on the next focus.
@@ -219,6 +225,8 @@ export const IpaKeyboardProvider = ({
     dismissedRef.current = true
     setIsOpen(false)
   }, [])
+
+  const hide = useCallback(() => setIsOpen(false), [])
 
   const toggle = useCallback(() => {
     if (isOpen) close()
@@ -355,6 +363,7 @@ export const IpaKeyboardProvider = ({
     isOpen,
     open,
     close,
+    hide,
     toggle,
     setAutoOpen,
   }
@@ -405,6 +414,19 @@ export const IpaKeyboardProvider = ({
               <Text fontWeight="bold" fontSize="sm" flex="1">
                 IPA Keyboard
               </Text>
+              {/* Lives up here rather than above the keys to save a row. */}
+              <Button
+                size="sm"
+                variant="ghost"
+                color="white"
+                leftIcon={<InfoOutlineIcon />}
+                _hover={{ bg: 'whiteAlpha.300' }}
+                _active={{ bg: 'whiteAlpha.400' }}
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={() => setShowInstructions(true)}
+              >
+                Instructions
+              </Button>
               <IconButton
                 aria-label="Close keyboard"
                 icon={<MdClose />}
@@ -422,8 +444,29 @@ export const IpaKeyboardProvider = ({
               ref={bodyRef}
               flex="1"
               minH={0}
-              overflow="auto"
+              overflowX="auto"
+              // Always show the scrollbar so it's clear there's more below
+              // (macOS otherwise hides it until you scroll).
+              overflowY="scroll"
               p={2}
+              // Styling ::-webkit-scrollbar is what makes Chrome and Safari
+              // draw a real, always-on scrollbar instead of the macOS overlay
+              // one; Chrome ignores it if scrollbar-color is also set, so that
+              // is kept for Firefox only.
+              sx={{
+                '@supports not selector(::-webkit-scrollbar)': {
+                  scrollbarWidth: 'thin',
+                  scrollbarColor: 'var(--chakra-colors-gray-400) transparent',
+                },
+                '&::-webkit-scrollbar': { width: '10px', height: '10px' },
+                '&::-webkit-scrollbar-track': { background: 'transparent' },
+                '&::-webkit-scrollbar-thumb': {
+                  background: 'var(--chakra-colors-gray-400)',
+                  borderRadius: '999px',
+                  border: '2px solid transparent',
+                  backgroundClip: 'padding-box',
+                },
+              }}
               onMouseDownCapture={(e) => e.preventDefault()}
             >
               {/* Laid out at a fixed width, then zoomed to fit the window, so
@@ -437,7 +480,9 @@ export const IpaKeyboardProvider = ({
                 <IPAKeyboard
                   onSymbolClick={handleSymbol}
                   showTextArea={false}
-                  hideInstructions={false}
+                  hideInstructions
+                  instructionsOpen={showInstructions}
+                  onInstructionsClose={() => setShowInstructions(false)}
                   persistClickedSymbols={false}
                   title=""
                 />

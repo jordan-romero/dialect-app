@@ -70,6 +70,10 @@ interface IPAKeyboardProps {
   }
   autoDetectCategory?: boolean
   hideInstructions?: boolean
+  /** Opens the instructions panel from outside (e.g. a button in the floating
+   *  keyboard's header); pair with hideInstructions to drop the built-in one. */
+  instructionsOpen?: boolean
+  onInstructionsClose?: () => void
   title?: string
   showCategoriesInCompact?: boolean
   useRichTextEditor?: boolean
@@ -584,6 +588,8 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
   symbolBankCategories,
   autoDetectCategory = false,
   hideInstructions = false,
+  instructionsOpen,
+  onInstructionsClose,
   title,
   showCategoriesInCompact = false,
   useRichTextEditor = false,
@@ -1262,9 +1268,12 @@ export const IPAKeyboard: React.FC<IPAKeyboardProps> = ({
 
         {/* Instructions side panel — accessible any time from the button above. */}
         <Drawer
-          isOpen={showInstructions}
+          isOpen={showInstructions || !!instructionsOpen}
           placement="right"
-          onClose={() => setShowInstructions(false)}
+          onClose={() => {
+            setShowInstructions(false)
+            onInstructionsClose?.()
+          }}
           size="sm"
         >
           <DrawerOverlay />

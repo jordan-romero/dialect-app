@@ -35,7 +35,7 @@ import { RepeatAfterMeExercise } from '../Exercises/RepeatAfterMeExercise'
 import { QuizCelebration } from '../Exercises/QuizCelebration'
 import IframeWithSkeleton, { googleDocViewerUrl } from './IframeWithSkeleton'
 import { resourceIntro, EXTERNAL_LINK_RETURN_NOTE } from './resourceIntros'
-import { useIpaAutoOpen } from '../../Community/IpaKeyboardPip'
+import { useIpaAutoOpen, useIpaKeyboard } from '../../Community/IpaKeyboardPip'
 import { CorrectionsExercise } from '../Exercises/CorrectionsExercise'
 import { LexicalChartExercise } from '../Exercises/LexicalChartExercise'
 import { HangmanIPAExercise } from '../Exercises/HangmanIPAExercise'
@@ -182,6 +182,23 @@ const LessonContainerV3: React.FC<LessonContainerProps> = ({
       String(currentStepIndex),
     )
   }, [lesson.id, currentStepIndex])
+
+  // Put the floating IPA keyboard away when the learner moves to a step with
+  // nothing to type into (only Short Answer quizzes take IPA). hide() doesn't
+  // count as the learner dismissing it, so it still pops back up on the next
+  // typing exercise.
+  const { hide: hideIpaKeyboard } = useIpaKeyboard()
+  const stepAtIndex = steps[currentStepIndex] ?? steps[0]
+  const quizOrderAtStep =
+    steps.slice(0, currentStepIndex + 1).filter((step) => step.type === 'quiz')
+      .length - 1
+  const isTypingStep =
+    stepAtIndex?.type === 'quiz' &&
+    lesson.quiz?.find((q) => q.order === quizOrderAtStep)?.quizType ===
+      'shortAnswer'
+  useEffect(() => {
+    if (!isTypingStep) hideIpaKeyboard()
+  }, [currentStepIndex, isTypingStep, hideIpaKeyboard])
 
   if (!lesson || !lesson.steps || lesson.steps.length === 0) {
     return (
