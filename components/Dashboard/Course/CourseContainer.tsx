@@ -11,6 +11,9 @@ import {
   Box,
   Button,
   Icon,
+  IconButton,
+  Text,
+  Tooltip,
   Drawer,
   DrawerOverlay,
   DrawerContent,
@@ -18,12 +21,36 @@ import {
   DrawerCloseButton,
   useDisclosure,
 } from '@chakra-ui/react'
-import { FiList } from 'react-icons/fi'
+import { FiList, FiChevronsLeft, FiChevronsRight } from 'react-icons/fi'
 import LessonContainerV3 from '../Lesson/LessonContainerV3'
 import { SidebarSkeleton, LessonSkeleton } from './CourseSkeleton'
 
+// Whether the desktop lesson sidebar is folded away, per browser.
+const SIDEBAR_COLLAPSED_KEY = 'aa:courseSidebar:collapsed'
+
 const CourseContainer = () => {
   const router = useRouter()
+  // Read after mount (not in the initializer) so the server render and the
+  // first client render agree.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  useEffect(() => {
+    try {
+      setSidebarCollapsed(
+        window.localStorage.getItem(SIDEBAR_COLLAPSED_KEY) === '1',
+      )
+    } catch {
+      /* storage unavailable: start open */
+    }
+  }, [])
+  const toggleSidebar = () =>
+    setSidebarCollapsed((c) => {
+      try {
+        window.localStorage.setItem(SIDEBAR_COLLAPSED_KEY, c ? '0' : '1')
+      } catch {
+        /* storage unavailable: just won't be remembered */
+      }
+      return !c
+    })
   const [courses, setCourses] = useState<Course[] | null>(null)
   const [selectedLesson, setSelectedLesson] = useState<Lesson | null>(null)
   const [lessonProgress, setLessonProgress] = useState<{
@@ -239,15 +266,70 @@ const CourseContainer = () => {
   return (
     <>
       <Flex w="100%" h="100%">
-        {/* Desktop: fixed lesson sidebar. Hidden on mobile/tablet. */}
-        <Box
-          display={{ base: 'none', lg: 'block' }}
-          w="300px"
+        {/* Desktop: lesson sidebar that folds down to a slim rail to give
+            the lesson the full width. Hidden on mobile/tablet (drawer). */}
+        <Flex
+          display={{ base: 'none', lg: 'flex' }}
+          direction="column"
+          w={sidebarCollapsed ? '48px' : '300px'}
+          transition="width 0.2s ease"
           h="100%"
           flexShrink={0}
+          overflow="hidden"
+          bg="surface.card"
+          borderRight="1px solid"
+          borderColor="border.subtle"
         >
-          {sidebar}
-        </Box>
+          <Flex
+            align="center"
+            justify={sidebarCollapsed ? 'center' : 'space-between'}
+            pl={sidebarCollapsed ? 0 : 6}
+            pr={sidebarCollapsed ? 0 : 2}
+            pt={2}
+            flexShrink={0}
+          >
+            {!sidebarCollapsed && (
+              <Text
+                fontSize="xs"
+                fontWeight="bold"
+                letterSpacing="0.08em"
+                textTransform="uppercase"
+                color="text.muted"
+                whiteSpace="nowrap"
+              >
+                Course outline
+              </Text>
+            )}
+            <Tooltip
+              label={sidebarCollapsed ? 'Show lessons' : 'Hide lessons'}
+              placement="right"
+              openDelay={300}
+            >
+              <IconButton
+                aria-label={sidebarCollapsed ? 'Show lessons' : 'Hide lessons'}
+                aria-expanded={!sidebarCollapsed}
+                icon={
+                  <Icon
+                    as={sidebarCollapsed ? FiChevronsRight : FiChevronsLeft}
+                  />
+                }
+                size="sm"
+                variant="ghost"
+                onClick={toggleSidebar}
+              />
+            </Tooltip>
+          </Flex>
+          {/* Kept mounted while folded so the open phases stay open. Its own
+              right border is dropped; the column above draws it. */}
+          <Box
+            flex="1"
+            minH={0}
+            display={sidebarCollapsed ? 'none' : 'block'}
+            sx={{ '& > div': { borderRight: 'none' } }}
+          >
+            {sidebar}
+          </Box>
+        </Flex>
 
         <Flex direction="column" flex="1" minW={0} h="100%">
           {/* Mobile/tablet: a "Lessons" button (padded past the floating menu
